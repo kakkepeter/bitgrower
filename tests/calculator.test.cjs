@@ -1,0 +1,64 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const vm = require('node:vm');
+
+const page = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
+const script = page.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+assert.ok(script, 'The calculator must have an inline script');
+
+// Load the calculator definitions before the browser-only initialization.
+const initialization = script.indexOf('miners.forEach(');
+assert.notEqual(initialization, -1, 'Calculator initialization marker is missing');
+const { economics, solar, odds } = vm.runInNewContext(
+  script.slice(0, initialization) + '\n({ economics, solar, odds });'
+);
+
+const scenario = {
+  hash: 120, power: 3000, hp: 40, rate: 0.08, hours: 24, fee: 2, other: 0
+};
+
+function near(actual, expected) {
+  assert.ok(Math.abs(actual - expected) < 1e-10, `Expected ${expected}, received ${actual}`);
+}
+
+test('electricity, pool fees and fixed costs determine margin and break-even', () => {
+  const result = economics({ ...scenario, other: 0.24 });
+  near(result.gross, 4.8);
+  near(result.net, 4.704);
+  near(result.energy, 72);
+  near(result.margin, -1.296);
+  near(result.breakEven, 0.062);
+  near(result.breakEvenHashprice, 6 / 0.1176);
+});
+
+test('zero runtime has no energy or revenue and leaves fixed costs', () => {
+  const result = economics({ ...scenario, hours: 0, other: 0.24 });
+  assert.equal(result.energy, 0);
+  assert.equal(result.net, 0);
+  assert.equal(result.margin, -0.24);
+  assert.equal(result.breakEven, null);
+  assert.equal(result.breakEvenHashprice, null);
+});
+
+test('solar runtime uses the lower of the export window and energy budget', () => {
+  const timeLimited = solar(scenario, 8, 0.08, 1.5);
+  near(timeLimited.hours, 1.5);
+  near(timeLimited.energy, 4.5);
+  near(timeLimited.revenue, 0.294);
+  near(timeLimited.exportValue, 0.36);
+  near(timeLimited.delta, -0.066);
+  near(solar(scenario, 3, 0.08, 1.5).hours, 1);
+});
+
+test('solo odds match the reference case of one expected block per day', () => {
+  const result = odds(2 ** 32 / 86400, 1, 24, 1);
+  near(result.probability, 0.6321205588285577);
+  near(result.meanDays, 1);
+  near(result.medianDays, 0.6931471805599453);
+  near(result.p95Days, 2.995732273553991);
+  const inactive = odds(200, 145, 0, 365);
+  assert.equal(inactive.probability, 0);
+  assert.equal(inactive.meanDays, Infinity);
+});
