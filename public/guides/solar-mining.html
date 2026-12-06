@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Use measured solar export data to estimate how long a Bitcoin miner can run and compare mining revenue with your export tariff.">
+  <title>Solar Bitcoin Mining with Measured PV Surplus | Bitgrower</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101722; color: #e9eff7; }
+    body { margin: 0; }
+    main { max-width: 46rem; margin: auto; padding: 2rem 1.25rem 3rem; line-height: 1.65; }
+    h1, h2 { line-height: 1.2; text-wrap: balance; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); }
+    h2 { margin-top: 2rem; }
+    a { color: #80e6b2; text-underline-offset: .2em; }
+    li { margin-block: .5rem; }
+    aside { padding: .8rem 1rem; background: #182332; border-radius: .5rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="Bitgrower"><a href="../index.html">Bitgrower</a></nav>
+    <h1>Can your solar surplus run a Bitcoin miner?</h1>
+    <p>A miner needs enough surplus power while it runs. The total energy exported over a day helps you estimate runtime, but it does not tell you how many hours your system could sustain the miner’s power draw.</p>
+
+    <h2>Get the inputs from your PV monitor</h2>
+    <ol>
+      <li><strong>Find exported energy in kWh.</strong> Use the energy sent to the grid after household demand and normal battery charging. Pick a representative day or evaluate clear and cloudy days separately.</li>
+      <li><strong>Find usable hours from the export power chart.</strong> Use the miner’s wall power as the threshold. For a 3 kW miner, count periods with at least 3 kW of export. If readings are 15-minute averages, four qualifying intervals count as one estimated hour.</li>
+      <li><strong>Enter your export rate per kWh.</strong> Use what you would have received for selling that energy. When the rate varies, estimate the value of the energy during the specific intervals the miner would run.</li>
+    </ol>
+    <aside>Interval averages can hide short drops below the threshold. Treat the runtime as an estimate and allow for switching delays, minimum run times and variability. Use export data from before the miner was running.</aside>
+
+    <h2>Compare mining with exporting the same energy</h2>
+    <p>Suppose your system exports 8 kWh on one day, with 1.5 hours at or above 3 kW. A 3 kW miner can use at most <strong>4.5 kWh</strong> in those hours. At an export tariff of $0.08/kWh, that energy would earn <strong>$0.36</strong> if exported.</p>
+    <p>For a 120 TH/s miner, an illustrative gross hashprice of $40/PH/day and a 2% pool fee, 1.5 hours earns about <strong>$0.29</strong> after the fee. Mining would earn about <strong>$0.07 less</strong> than exporting that day, before additional operating costs and hardware recovery. An export tariff below about $0.065/kWh would favor mining on operating revenue alone under these inputs.</p>
+    <p>Use daily estimates across several weather conditions to see how seasonal output and downtime change the result. If your battery can shift energy to a time when it avoids grid imports, evaluate that use separately from selling surplus to the grid.</p>
+    <p><a href="../index.html#solar">Open the solar mining calculator</a></p>
+  </main>
+</body>
+</html>
