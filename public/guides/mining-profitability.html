@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Work through a Bitcoin mining profitability example and calculate operating margin, break-even electricity, and hardware payback.">
+  <title>Bitcoin Mining Profitability Example | Bitgrower</title>
+  <link rel="stylesheet" href="./guides.css">
+</head>
+<body>
+  <main>
+    <nav aria-label="Bitgrower"><a href="../index.html">Bitgrower</a></nav>
+    <h1>How to calculate Bitcoin mining profitability</h1>
+    <p>Start with the electricity price you actually pay, the miner’s wall power, and an estimate of revenue per unit of hashrate. The example below uses illustrative US-dollar inputs.</p>
+
+    <h2>Work out daily operating margin</h2>
+    <ol>
+      <li><strong>Revenue.</strong> A 200 TH/s miner provides 0.2 PH/s. At a gross hashprice of $40/PH/day, it earns $8.00 over 24 hours, or <strong>$7.84 after a 2% pool fee</strong>.</li>
+      <li><strong>Electricity.</strong> A 3.5 kW draw over 24 hours uses 84 kWh. At $0.07/kWh, the cost is <strong>$5.88 per day</strong>.</li>
+      <li><strong>Operating margin.</strong> Subtract electricity and any other daily costs from revenue after the pool fee. This example assumes no other costs, leaving <strong>$1.96 per day</strong> before hardware recovery, taxes and financing.</li>
+    </ol>
+    <p>Use your actual wall power and expected runtime wherever possible. If an exhaust fan or additional cooling system uses separately metered power, include that expense in the scenario as well.</p>
+
+    <h2>Find the two break-even points</h2>
+    <p><strong>Electricity price.</strong> Divide $7.84 by 84 kWh. At about <strong>$0.0933/kWh</strong>, electricity would consume the entire operating margin.</p>
+    <p><strong>Gross hashprice.</strong> Divide the $5.88 daily cost by 0.2 PH/s and the 98% of revenue retained after the pool fee. At <strong>$30/PH/day</strong>, revenue after fees just covers electricity.</p>
+
+    <h2>Check whether the machine can pay for itself</h2>
+    <p>At $1.96 per day, recovering a $1,000 purchase takes about <strong>16.8 months</strong> under the stated assumptions. If hashprice falls 25%, to $30/PH/day, the example reaches operating break-even and leaves no margin for recovering the purchase price.</p>
+    <aside>These are constant-input estimates. Compare lower hashprice and shorter runtime scenarios separately before relying on a payback figure.</aside>
+    <p><a href="../index.html#scenario=1&amp;hash=200&amp;power=3500&amp;hp=40&amp;rate=0.07&amp;hours=24&amp;fee=2&amp;cost=1000&amp;other=0&amp;target=24&amp;surplus=10&amp;export=0.08&amp;solarwindow=&amp;difficulty=145&amp;days=365">Load this example in the calculator</a></p>
+  </main>
+</body>
+</html>
