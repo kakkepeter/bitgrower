@@ -3,3 +3,6 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   X-Robots-Tag: noindex, nofollow
+
+https://bitgrower.com/*
+  ! X-Robots-Tag
