@@ -11,8 +11,8 @@
 </table></div><p class="small">Operating margin is after the specified electricity, pool fee and other operating costs, before tax and financing. Simple payback assumes constant conditions, no resale value and no future changes in difficulty or BTC price.</p></section>
 <section class="panel" id="miners"><div class="eyebrow">02 / Hardware explorer</div><h2>Compare Bitcoin ASIC miners</h2><p class="sub">Rank sourced hardware variants using the same scenario above. Select a model to load its specifications into the calculator.</p><div class="fields"><label>Search miners<input id="search" type="search" placeholder="e.g. S21"></label><label>Sort by<select id="sort"><option value="profit">Daily operating margin</option><option value="efficiency">Energy efficiency</option><option value="hash">Hashrate</option><option value="power">Lowest power</option></select></label></div><div class="scroll"><table><thead><tr><th>Model / source</th><th>TH/s</th><th>W</th><th>J/TH</th><th>Break-even $/kWh</th><th>Margin/day</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><p class="small">Manufacturer nominal wall power is used where available. Hardware variants differ; actual performance and consumption vary. No live prices, merchant rankings or affiliate offers are included in this preview.</p></section>
 <div class="two"><section class="panel" id="solar"><div class="eyebrow">03 / Energy</div><h2>Solar mining calculator</h2><p class="sub">Compare mining with exporting surplus energy. Uses your selected ASIC, hashprice, pool fee and other daily operating costs. <a href="./guides/solar-mining.html">Find these inputs in your PV data</a>.</p><div class="fields"><label>Usable surplus (kWh/day)<input id="surplus" type="number" min="0" step="any" value="10"></label><label>Hours with enough surplus (optional)<input id="solarwindow" type="number" min="0" max="24" step="any" placeholder="24 h upper bound"></label><label>Export tariff ($/kWh)<input id="export" type="number" min="0" step="any" value="0.08"></label></div><details>
-<summary>Import a day of solar export data</summary>
-<p class="small">Use a one-column CSV with the header <code>export_w</code> and one non-negative average export-power value in watts per interval. Include a full day, with zeros when nothing was exported. The file stays in your browser. Apply it again after changing the miner’s wall power.</p>
+<summary>Import solar export data</summary>
+<p class="small">Use a one-column CSV with the header <code>export_w</code> and one non-negative average export-power value in watts per interval. Include 1–31 complete days, with zeros when nothing was exported. The calculator uses daily averages across the file. The file stays in your browser. Apply it again after changing the miner’s wall power.</p>
 <p class="small"><a href="./guides/solar-export-example.csv" download>Download the 15-minute example CSV</a></p>
 <div class="fields">
 <label>CSV file<input id="solar-file" type="file" accept=".csv,text/csv"></label>
@@ -82,8 +82,10 @@ function summarizeSolarCsv(text, minutes, minerWatts) {
   if (header?.trim().toLowerCase() !== 'export_w') {
     throw new Error('Use a single column named export_w.');
   }
-  if (rows.length !== 1440 / minutes) {
-    throw new Error(`A full day at ${minutes}-minute intervals needs ${1440 / minutes} readings.`);
+  const readingsPerDay = 1440 / minutes;
+  const days = rows.length / readingsPerDay;
+  if (!Number.isInteger(days) || days < 1 || days > 31) {
+    throw new Error(`Include 1–31 complete days with ${readingsPerDay} readings per day.`);
   }
   let totalWatts = 0;
   let eligibleIntervals = 0;
@@ -97,15 +99,16 @@ function summarizeSolarCsv(text, minutes, minerWatts) {
     if (watts >= minerWatts) eligibleIntervals += 1;
   }
   return {
-    surplus: totalWatts * minutes / 60000,
-    solarwindow: eligibleIntervals * minutes / 60
+    days,
+    surplus: totalWatts * minutes / 60000 / days,
+    solarwindow: eligibleIntervals * minutes / 60 / days
   };
 }
 async function applySolarCsv() {
   const file = $('solar-file').files[0];
   const status = $('solar-file-status');
-  if (!file || file.size > 64 * 1024) {
-    status.textContent = 'Choose a CSV file no larger than 64 KiB.';
+  if (!file || file.size > 1024 * 1024) {
+    status.textContent = 'Choose a CSV file no larger than 1 MiB.';
     return;
   }
   const button = $('apply-solar-file');
@@ -119,7 +122,7 @@ async function applySolarCsv() {
     $('surplus').value = result.surplus;
     $('solarwindow').value = result.solarwindow;
     render();
-    status.textContent = `Applied one day of readings for a ${fmt(power)} W miner.`;
+    status.textContent = `Applied daily averages from ${result.days} ${result.days === 1 ? 'day' : 'days'} for a ${fmt(power)} W miner.`;
   } catch (error) {
     status.textContent = error.message || 'The CSV file could not be read.';
   } finally {
