@@ -87,3 +87,63 @@ test('solar CSV averages export energy and eligible runtime across complete days
   const tooManyDays = ['export_w', ...Array(32 * 24).fill(0)].join('\n');
   assert.throws(() => summarizeSolarCsv(tooManyDays, 60, 3000), /complete days/);
 });
+
+test('changing miner power recomputes runtime from the applied CSV without reapplying', async () => {
+  const elements = new Proxy({}, {get(target, id) {
+    return target[id] ??= {
+      value: '', min: '', max: '', validity: {},
+      get valueAsNumber() { return this.value === '' ? NaN : Number(this.value); }
+    };
+  }});
+  Object.entries({hash: 84, power: 2478, hp: 40, rate: .08, hours: 24,
+    fee: 2, cost: 0, other: 0, target: 12, export: .08,
+    difficulty: 145, days: 30, 'solar-interval': 15}).forEach(([id, value]) => {
+    elements[id].value = String(value);
+  });
+  const csv = ['export_w', ...Array(16).fill(2500), ...Array(80).fill(0)].join('\n');
+  elements['solar-file'].files = [{size: csv.length, text: async () => csv}];
+  const loc = {hash: '', href: 'https://bitgrower.com/'};
+  const calc = vm.runInNewContext(script.slice(0, initialization)
+    + '\n({ applySolarCsv, selectMiner, render, restoreScenario, useManualSolar, miners });', {
+    document: {getElementById: id => elements[id]}, location: loc, URLSearchParams
+  });
+  await calc.applySolarCsv();
+  assert.equal(Number(elements.surplus.value), 10);
+  assert.equal(Number(elements.solarwindow.value), 4);
+  const s21 = calc.miners.findIndex(m => m[2] === 3500);
+  assert.notEqual(s21, -1);
+  calc.selectMiner(s21);
+  assert.equal(Number(elements.solarwindow.value), 0);
+  assert.match(elements.solarresults.innerHTML, /Modeled daily runtime<\/span><strong[^>]*>0 h/);
+  elements.power.value = '2500';
+  calc.render();
+  assert.equal(Number(elements.solarwindow.value), 4);
+  elements.solarwindow.value = '2';
+  calc.useManualSolar('solarwindow');
+  calc.selectMiner(s21);
+  assert.equal(Number(elements.solarwindow.value), 2);
+
+  const params = new URLSearchParams({scenario: '1', solarMode: 'csv'});
+  for (const id of ['hash','power','hp','rate','hours','fee','cost','other','target',
+    'surplus','export','solarwindow','difficulty','days']) {
+    elements[id].cloneNode = () => ({
+      id, value: '', validity: {valid: true},
+      get valueAsNumber() { return this.value === '' ? NaN : Number(this.value); }
+    });
+    params.set(id, id === 'power' ? '2478' : id === 'solarwindow' ? '4' : elements[id].value);
+  }
+  loc.hash = '#' + params.toString();
+  calc.restoreScenario();
+  calc.render();
+  assert.match(elements.solarresults.innerHTML, />4 h</);
+  calc.selectMiner(s21);
+  assert.match(elements.solarresults.textContent, /saved for different wall power/);
+  elements.surplus.value = '12';
+  calc.useManualSolar('surplus');
+  calc.render();
+  assert.match(elements.solarresults.textContent, /saved for different wall power/);
+  elements.solarwindow.value = '1';
+  calc.useManualSolar('solarwindow');
+  calc.render();
+  assert.match(elements.solarresults.innerHTML, />1 h</);
+});
