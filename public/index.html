@@ -13,6 +13,7 @@
 <div class="two"><section class="panel" id="solar"><div class="eyebrow">03 / Energy</div><h2>Solar mining calculator</h2><p class="sub">Compare mining with exporting surplus energy. Uses your selected ASIC, hashprice, pool fee and other daily operating costs. <a href="./guides/solar-mining.html">Find these inputs in your PV data</a>.</p><div class="fields"><label>Usable surplus (kWh/day)<input id="surplus" type="number" min="0" step="any" value="10"></label><label>Hours with enough surplus (optional)<input id="solarwindow" type="number" min="0" max="24" step="any" placeholder="24 h upper bound"></label><label>Export tariff ($/kWh)<input id="export" type="number" min="0" step="any" value="0.08"></label></div><details>
 <summary>Import a day of solar export data</summary>
 <p class="small">Use a one-column CSV with the header <code>export_w</code> and one non-negative average export-power value in watts per interval. Include a full day, with zeros when nothing was exported. The file stays in your browser. Apply it again after changing the miner’s wall power.</p>
+<p class="small"><a href="./guides/solar-export-example.csv" download>Download the 15-minute example CSV</a></p>
 <div class="fields">
 <label>CSV file<input id="solar-file" type="file" accept=".csv,text/csv"></label>
 <label>Minutes per interval<select id="solar-interval"><option>1</option><option>5</option><option selected>15</option><option>30</option><option>60</option></select></label>
