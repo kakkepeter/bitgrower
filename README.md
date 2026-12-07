@@ -1,9 +1,9 @@
 # Bitgrower — project 002
 
-Private development preview, v0.1. Open public/index.html locally; all calculations run in the browser. No external dependencies or API calls. The initial data are illustrative inputs, not live market values. Hardware specifications are linked per variant.
+Open-access calculator and guides. Open public/index.html locally; all calculations run in the browser. No external dependencies or API calls. The initial data are illustrative inputs, not live market values. Hardware specifications are linked per variant.
 
 ## Cloudflare Workers deployment
-The connected Cloudflare Worker deploys the static site from `public/` using `npx wrangler deploy`. No build command is required. The preview has noindex,nofollow and a development notice. Keep those in place and leave the production domain unattached until operator details, privacy disclosures, affiliate disclosures (when relevant), data rights, and brand checks are complete.
+The connected Cloudflare Worker deploys the static site from `public/` using `npx wrangler deploy`. No build command is required. The primary domain is `https://bitgrower.com`. It serves indexable calculator and guide pages with canonical URLs and a sitemap. The Worker URL and alternate hosts send `noindex, nofollow`. The legal page remains available via the site navigation.
 
 ## Verify a deployment
 Run `node --test tests/calculator.test.cjs` to check the calculator formulas.
