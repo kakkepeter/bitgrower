@@ -11,8 +11,8 @@ assert.ok(script, 'The calculator must have an inline script');
 // Load the calculator definitions before the browser-only initialization.
 const initialization = script.indexOf('miners.forEach(');
 assert.notEqual(initialization, -1, 'Calculator initialization marker is missing');
-const { economics, solar, odds } = vm.runInNewContext(
-  script.slice(0, initialization) + '\n({ economics, solar, odds });'
+const { economics, solar, odds, summarizeSolarCsv } = vm.runInNewContext(
+  script.slice(0, initialization) + '\n({ economics, solar, odds, summarizeSolarCsv });'
 );
 
 const scenario = {
@@ -61,4 +61,18 @@ test('solo odds match the reference case of one expected block per day', () => {
   const inactive = odds(200, 145, 0, 365);
   assert.equal(inactive.probability, 0);
   assert.equal(inactive.meanDays, Infinity);
+});
+
+test('solar CSV counts full intervals at or above the miner threshold', () => {
+  const csv = ['export_w', 2999, 3000, 4000, ...Array(21).fill(0)].join('\r\n');
+  const result = summarizeSolarCsv(csv, 60, 3000);
+  near(result.surplus, 9.999);
+  near(result.solarwindow, 2);
+});
+
+test('solar CSV rejects incomplete days, negative readings and other formats', () => {
+  assert.throws(() => summarizeSolarCsv('export_w\n3000', 60, 3000), /24 readings/);
+  const csv = ['export_w', -1, ...Array(23).fill(0)].join('\n');
+  assert.throws(() => summarizeSolarCsv(csv, 60, 3000), /CSV line 2/);
+  assert.throws(() => summarizeSolarCsv('timestamp,export_w\n12:00,3000', 60, 3000), /single column/);
 });
