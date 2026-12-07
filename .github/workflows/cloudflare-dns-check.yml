@@ -1,0 +1,51 @@
+name: Cloudflare DNS access check
+on:
+  push:
+    branches: [cloudflare-dns-check]
+    paths: [.github/workflows/cloudflare-dns-check.yml]
+permissions: {}
+jobs:
+  dns-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify Bitgrower DNS read access
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          from urllib.error import HTTPError, URLError
+          from urllib.request import Request, urlopen
+
+          token = os.environ.get("CLOUDFLARE_API_TOKEN")
+          if not token:
+              raise SystemExit("CLOUDFLARE_API_TOKEN is unavailable.")
+
+          def read_cloudflare(path):
+              request = Request(
+                  "https://api.cloudflare.com/client/v4/" + path,
+                  headers={"Authorization": "Bearer " + token},
+              )
+              try:
+                  with urlopen(request, timeout=15) as response:
+                      payload = json.load(response)
+              except HTTPError as error:
+                  raise SystemExit(f"Cloudflare returned HTTP {error.code}.")
+              except URLError:
+                  raise SystemExit("Unable to reach Cloudflare.")
+              if payload.get("success") is not True:
+                  raise SystemExit("Cloudflare rejected the request.")
+              return payload
+
+          zones = read_cloudflare("zones?name=bitgrower.com")["result"]
+          if len(zones) != 1 or zones[0]["name"] != "bitgrower.com":
+              raise SystemExit("Bitgrower zone unavailable.")
+          zone_id = zones[0]["id"]
+          if not re.fullmatch(r"[a-f0-9]{32}", zone_id):
+              raise SystemExit("Unexpected Cloudflare zone identifier.")
+          read_cloudflare(f"zones/{zone_id}/dns_records?per_page=5")
+          print("Zone lookup and DNS read succeeded for bitgrower.com.")
+          PY
