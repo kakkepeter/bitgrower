@@ -76,3 +76,14 @@ test('solar CSV rejects incomplete days, negative readings and other formats', (
   assert.throws(() => summarizeSolarCsv(csv, 60, 3000), /CSV line 2/);
   assert.throws(() => summarizeSolarCsv('timestamp,export_w\n12:00,3000', 60, 3000), /single column/);
 });
+
+test('solar CSV averages export energy and eligible runtime across complete days', () => {
+  const csv = ['export_w', 3000, 4000, ...Array(22).fill(0), ...Array(24).fill(1000)].join('\n');
+  const result = summarizeSolarCsv(csv, 60, 3000);
+  assert.equal(result.days, 2);
+  near(result.surplus, 15.5);
+  near(result.solarwindow, 1);
+  assert.throws(() => summarizeSolarCsv(csv + '\n0', 60, 3000), /complete days/);
+  const tooManyDays = ['export_w', ...Array(32 * 24).fill(0)].join('\n');
+  assert.throws(() => summarizeSolarCsv(tooManyDays, 60, 3000), /complete days/);
+});
