@@ -91,6 +91,9 @@ function restoreScenario() {
   const preset = miners.findIndex(miner => miner[1] === val('hash') && miner[2] === val('power'));
   $('preset').value = preset < 0 ? 'custom' : String(preset);
   $('scenario-status').textContent = 'Scenario loaded from link.';
+  if (params.get('section') === 'solar') {
+    requestAnimationFrame(() => $('solar').scrollIntoView());
+  }
 }
 async function copyScenario() {
   $('scenario-fallback').hidden = true;
