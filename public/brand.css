@@ -3,11 +3,14 @@
   display: inline-flex;
   align-items: baseline;
   color: #fff;
+  font-size: 1.5em;
   font-weight: 800;
   letter-spacing: -.04em;
   text-decoration: none;
   white-space: nowrap;
 }
+
+.home .brand.logo { font-size: 37.5px; }
 
 .brand .brand-bit { color: var(--brand-orange); }
 .brand .brand-grower { color: #fff; }
