@@ -166,3 +166,31 @@ test('changing miner power recomputes imported runtime and preserves a manual su
   calc.render();
   assert.match(elements.solarresults.innerHTML, />2 h</);
 });
+
+test('mathematical break-even shows zero margin and no payback despite floating-point noise', () => {
+  const cases = [
+    {hash:270, power:3645, hp:36.45, rate:.1125, hours:24, fee:0, cost:1000, other:0, target:24},
+    {hash:200, power:3500, hp:30, rate:.07, hours:24, fee:2, cost:1000, other:0, target:24}
+  ];
+  const elements = new Proxy({}, {get(target, id) {
+    return target[id] ??= {
+      value: '', min: '', max: '', validity: {},
+      get valueAsNumber() { return this.value === '' ? NaN : Number(this.value); }
+    };
+  }});
+  const calculator = vm.runInNewContext(script.slice(0, initialization)
+    + '\n({ economics, render });', {
+    document: {getElementById: id => elements[id]}
+  });
+  for (const input of cases) {
+    const {net, energy, margin} = calculator.economics(input);
+    assert.notEqual(net - energy * input.rate, 0, 'test needs actual binary subtraction residue');
+    assert.equal(margin, 0);
+    for (const [id, value] of Object.entries(input)) elements[id].value = String(value);
+    calculator.render();
+    assert.match(elements.results.innerHTML, /Daily operating margin<\/span><strong class="">\$0\.00<\/strong>/);
+    assert.match(elements.results.innerHTML, /Simple hardware payback<\/span><strong class="">No positive margin<\/strong>/);
+  }
+  assert.ok(calculator.economics({...cases[0], hp:36.45 + 1e-10}).margin > 0);
+  assert.ok(calculator.economics({...cases[0], hp:36.45 - 1e-10}).margin < 0);
+});
