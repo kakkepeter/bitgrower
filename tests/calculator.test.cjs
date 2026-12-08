@@ -225,3 +225,58 @@ test('hardware explorer actions identify each miner and focus its selected prese
   assert.equal(elements.preset.value, '2');
   assert.deepEqual(actions, [['preset', 'focus', true], ['calculator', 'scroll']]);
 });
+
+test('unknown hardware cost does not hide unrelated results and shares as blank, not zero', async () => {
+  const elements = new Proxy({}, {get(target, id) {
+    return target[id] ??= {
+      id, value: '', min: id === 'cost' ? '0' : '', max: '', validity: {valid: true},
+      set textContent(value) { this.text = value; this.innerHTML = ''; },
+      get textContent() { return this.text; },
+      get valueAsNumber() { return this.value === '' ? NaN : Number(this.value); },
+      cloneNode() {
+        return {id, value: '', validity: {valid: true},
+          get valueAsNumber() { return this.value === '' ? NaN : Number(this.value); }};
+      }
+    };
+  }});
+  Object.entries({hash:200, power:3500, hp:20, rate:.04, hours:24, fee:2, cost:1000, other:0, target:24,
+    surplus:10, export:.08, difficulty:145, days:365}).forEach(([id, value]) => { elements[id].value = String(value); });
+  let copiedUrl;
+  const location = {href: 'https://bitgrower.com/', hash: ''};
+  const calc = vm.runInNewContext(script.slice(0, initialization)
+    + '\n({ render, copyScenario, restoreScenario });', {
+    document: {getElementById: id => elements[id]}, URL, URLSearchParams, location,
+    navigator: {clipboard: {writeText: async url => { copiedUrl = url; }}}
+  });
+  calc.render();
+  const [hardware, solar, solo] = [elements.rows, elements.solarresults, elements.solores].map(el => el.innerHTML);
+  elements.cost.value = '';
+  calc.render();
+  assert.deepEqual([elements.rows, elements.solarresults, elements.solores].map(el => el.innerHTML), [hardware, solar, solo]);
+  assert.match(elements.results.innerHTML, /Max. hardware cost for target<\/span><strong[^>]*>\$409\.08/);
+  assert.match(elements.results.innerHTML, /Simple hardware payback<\/span><strong[^>]*>Enter hardware cost/);
+  assert.equal((elements.sensitivity.innerHTML.match(/Enter hardware cost/g) ?? []).length, 3);
+  await calc.copyScenario();
+  const params = new URLSearchParams(new URL(copiedUrl).hash.slice(1));
+  assert.equal(params.get('cost'), '');
+  elements.cost.value = '250';
+  location.hash = '#' + params.toString();
+  calc.restoreScenario();
+  assert.equal(elements.cost.value, '');
+  calc.render();
+  assert.match(elements.results.innerHTML, /Enter hardware cost/);
+  elements.cost.value = '0';
+  calc.render();
+  assert.match(elements.results.innerHTML, /Simple hardware payback<\/span><strong[^>]*>0 months/);
+  await calc.copyScenario();
+  assert.equal(new URLSearchParams(new URL(copiedUrl).hash.slice(1)).get('cost'), '0');
+  elements.cost.value = '-1';
+  await calc.copyScenario();
+  assert.match(elements['scenario-status'].textContent, /Correct invalid/);
+  elements.cost.value = '0';
+  params.delete('cost');
+  location.hash = '#' + params.toString();
+  calc.restoreScenario();
+  assert.equal(elements.cost.value, '0', 'incomplete links still rejected instead of inventing a value');
+  assert.match(elements['scenario-status'].textContent, /incomplete or invalid/);
+});
