@@ -232,9 +232,24 @@ function renderSensitivity(scenario) {
     return `<tr><th scope="row">${label}</th><td>${money(hp)}</td><td class="${cls(margin)}">${money(margin)}</td><td>${payback(scenario.cost, margin)}</td></tr>`;
   }).join('');
 }
-function render(){const c=current();if(calculatorFields.some(id=>id!=='cost'&&!Number.isFinite(c[id]))){for(const id of ['results','solarresults','solores'])$(id).textContent='Enter valid calculator values within the indicated ranges.';$('rows').innerHTML='';$('sensitivity').innerHTML='<tr><td colspan="4">Enter valid calculator values.</td></tr>';return;}const e=economics(c);$('results').innerHTML=metric('Daily revenue after pool fee',money(e.net))+metric('Daily electricity cost',money(e.energy*c.rate))+metric('Daily operating margin',money(e.margin),cls(e.margin))+metric('Average monthly margin',money(e.margin*365.25/12),cls(e.margin))+metric('Break-even electricity',tariff(e.breakEven))+metric('Break-even gross hashprice',e.breakEvenHashprice===null?'—':money(e.breakEvenHashprice)+' / PH/day')+metric('Simple hardware payback',payback(c.cost,e.margin))+metric('Max. hardware cost for target',money(Math.max(0,e.margin)*c.target*365.25/12))+metric('Daily energy',fmt(e.energy)+' kWh');
-renderSensitivity(c);
+function renderHardwareComparison(c) {
 let list=miners.map((m,i)=>({m,i,e:economics({...c,hash:m[1],power:m[2]})})).filter(x=>x.m[0].toLowerCase().includes($('search').value.toLowerCase()));const sort=$('sort').value;list.sort((a,b)=>sort==='profit'?b.e.margin-a.e.margin:sort==='hash'?b.m[1]-a.m[1]:sort==='power'?a.m[2]-b.m[2]:a.m[2]/a.m[1]-b.m[2]/b.m[1]);$('rows').innerHTML=list.map(({m,i,e})=>`<tr><td>${m[0]} <a href="${sources[m[3]]}" target="_blank" rel="noopener noreferrer" aria-label="Source for ${m[0]}">↗</a></td><td>${m[1]}</td><td>${m[2]}</td><td>${fmt(m[2]/m[1],1)}</td><td>${tariff(e.breakEven)}</td><td class="${cls(e.margin)}">${money(e.margin)}</td><td><button type="button" data-miner="${i}" aria-label="Use ${m[0]} in the calculator">Use</button></td></tr>`).join('')||'<tr><td colspan="7">No matching miners.</td></tr>';
+}
+function render() {
+const c = current();
+const invalidFields = calculatorFields.filter(id => id !== 'cost' && !Number.isFinite(c[id]));
+if (invalidFields.length) {
+  for (const id of ['results', 'solarresults', 'solores']) {
+    $(id).textContent = 'Enter valid calculator values within the indicated ranges.';
+  }
+  // With known market inputs the table uses each preset’s own hash and power.
+  if (invalidFields.every(id => id === 'hash' || id === 'power')) renderHardwareComparison(c);
+  else $('rows').innerHTML = '';
+  $('sensitivity').innerHTML = '<tr><td colspan="4">Enter valid calculator values.</td></tr>';
+  return;
+}const e=economics(c);$('results').innerHTML=metric('Daily revenue after pool fee',money(e.net))+metric('Daily electricity cost',money(e.energy*c.rate))+metric('Daily operating margin',money(e.margin),cls(e.margin))+metric('Average monthly margin',money(e.margin*365.25/12),cls(e.margin))+metric('Break-even electricity',tariff(e.breakEven))+metric('Break-even gross hashprice',e.breakEvenHashprice===null?'—':money(e.breakEvenHashprice)+' / PH/day')+metric('Simple hardware payback',payback(c.cost,e.margin))+metric('Max. hardware cost for target',money(Math.max(0,e.margin)*c.target*365.25/12))+metric('Daily energy',fmt(e.energy)+' kWh');
+renderSensitivity(c);
+renderHardwareComparison(c);
 updateImportedSolar(c.power);
 const availableHours = $('solarwindow').value === '' && !$('solarwindow').validity.badInput
   ? 24 : val('solarwindow');
