@@ -315,3 +315,79 @@ test('hardware presets can recover missing selected hash or power without invent
   calc.render();
   assert.equal(elements.rows.innerHTML, '', 'do not show stale or guessed financial comparisons when rate is also invalid');
 });
+
+test('valid same-tab scenario links replace calculator and async CSV/copy state', async () => {
+  const events = {};
+  const elements = new Proxy({}, {get(target, id) {
+    return target[id] ??= {
+      id, value: '', min: '', max: '', validity: {valid: true}, events: {},
+      get valueAsNumber() { return this.value === '' ? NaN : Number(this.value); },
+      addEventListener(name, callback) { this.events[name] = callback; },
+      append() {}, select() {}, scrollIntoView() {},
+      cloneNode() {
+        return {id, value: '', validity: {valid: true},
+          get valueAsNumber() { return this.value === '' ? NaN : Number(this.value); }};
+      }
+    };
+  }});
+  Object.entries({hash:84, power:2478, hp:40, rate:.08, hours:24, fee:2, cost:1000, other:0, target:24,
+    surplus:10, export:.08, difficulty:145, days:365, 'solar-interval':15})
+    .forEach(([id, value]) => { elements[id].value = String(value); });
+  const location = {href: 'https://bitgrower.com/', hash: ''};
+  const csv = ['export_w', ...Array(16).fill(2500), ...Array(80).fill(0)].join('\n');
+  elements['solar-file'].files = [{size: csv.length, text: async () => csv}];
+  let writeClipboard = async () => { throw new Error('test fallback'); };
+  vm.runInNewContext(script, {
+    document: {getElementById: id => elements[id], createElement: () => ({}),
+      querySelectorAll: () => [elements.surplus, elements.power]},
+    window: {addEventListener: (name, callback) => { events[name] = callback; }},
+    navigator: {clipboard: {writeText: url => writeClipboard(url)}},
+    location, URL, URLSearchParams, requestAnimationFrame: callback => callback()
+  });
+  const changeHash = hash => { location.hash = hash; events.hashchange?.(); };
+  await elements['apply-solar-file'].events.click();
+  assert.equal(Number(elements.solarwindow.value), 4);
+  elements.surplus.value = '12';
+  elements.surplus.events.input();
+  await elements['copy-scenario'].events.click();
+  assert.equal(elements['scenario-fallback'].hidden, false);
+  changeHash('#solar');
+  assert.equal(elements.surplus.value, '12');
+  changeHash('#scenario=1&power=3000');
+  assert.equal(elements.surplus.value, '12');
+  assert.match(elements['scenario-status'].textContent, /Current values were kept/);
+
+  const params = new URLSearchParams({scenario:'1', section:'solar', solarMode:'manual',
+    hash:120, power:3000, hp:40, rate:.08, hours:1.5, fee:2, cost:'', other:0, target:24,
+    surplus:8, export:.08, solarwindow:1.5, difficulty:145, days:365});
+  changeHash('#' + params.toString());
+  assert.equal(elements.surplus.value, '8');
+  assert.equal(elements.solarwindow.value, '1.5');
+  assert.equal(elements.cost.value, '');
+  assert.equal(elements['scenario-fallback'].hidden, true);
+  assert.equal(elements['scenario-link'].value, '');
+  assert.equal(elements['solar-file'].value, '');
+  assert.equal(elements['solar-file-status'].textContent, '');
+  elements.power.value = '3500';
+  elements.power.events.input();
+  assert.match(elements.solarresults.innerHTML, />1\.5 h</, 'manual snapshot must not reuse prior CSV samples');
+
+  let finishFileRead, rejectCopy;
+  elements['solar-file'].files = [{size: csv.length, text: () => new Promise(resolve => { finishFileRead = resolve; })}];
+  writeClipboard = () => new Promise((_, reject) => { rejectCopy = reject; });
+  const inFlightImport = elements['apply-solar-file'].events.click();
+  const inFlightCopy = elements['copy-scenario'].events.click();
+  params.set('solarMode', 'csv');
+  changeHash('#' + params.toString());
+  finishFileRead(csv);
+  rejectCopy(new Error('late fallback must stay hidden'));
+  await Promise.all([inFlightImport, inFlightCopy]);
+  assert.equal(elements['apply-solar-file'].disabled, false);
+  assert.equal(elements['scenario-fallback'].hidden, true);
+  assert.match(elements['scenario-status'].textContent, /Scenario loaded from link/);
+  assert.equal(elements.surplus.value, '8');
+  assert.equal(elements.solarwindow.value, '1.5');
+  elements.power.value = '3500';
+  elements.power.events.input();
+  assert.match(elements.solarresults.textContent, /saved for different wall power/, 'shared CSV window remains tied to saved watts');
+});
