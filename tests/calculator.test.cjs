@@ -294,7 +294,7 @@ test('hardware presets can recover missing selected hash or power without invent
   Object.entries({hp:20, rate:.04, hours:24, fee:2, cost:1000, other:0, target:24,
     surplus:10, export:.08, difficulty:145, days:365}).forEach(([id, value]) => { elements[id].value = String(value); });
   const calc = vm.runInNewContext(script.slice(0, initialization)
-    + '\n({ render, useMinerFromTable });', {
+    + '\n({ render, useMinerFromTable, miners });', {
     document: {getElementById: id => elements[id]}
   });
   const rowAction = {target: {closest: () => ({dataset: {miner: '2'}})}};
@@ -303,7 +303,7 @@ test('hardware presets can recover missing selected hash or power without invent
     elements.power.value = power;
     calc.render();
     assert.match(elements.results.textContent, /Enter valid calculator values/);
-    assert.equal((elements.rows.innerHTML.match(/<tr>/g) ?? []).length, 11);
+    assert.equal((elements.rows.innerHTML.match(/<tr>/g) ?? []).length, calc.miners.length);
     assert.match(elements.rows.innerHTML, /Use Antminer S21 XP in the calculator/);
     calc.useMinerFromTable(rowAction);
     assert.equal(elements.hash.valueAsNumber, 270);
@@ -390,4 +390,40 @@ test('valid same-tab scenario links replace calculator and async CSV/copy state'
   elements.power.value = '3500';
   elements.power.events.input();
   assert.match(elements.solarresults.textContent, /saved for different wall power/, 'shared CSV window remains tied to saved watts');
+});
+
+test('MicroBT M60S preset uses official nominal specs without renumbering existing models', () => {
+  const elements = new Proxy({}, {get(target, id) {
+    return target[id] ??= {
+      id, value: '', min: '', max: '', validity: {valid: true},
+      get valueAsNumber() { return this.value === '' ? NaN : Number(this.value); },
+      cloneNode() {
+        return {id, value: '', validity: {valid: true},
+          get valueAsNumber() { return this.value === '' ? NaN : Number(this.value); }};
+      }
+    };
+  }});
+  const settings = {hash:200, power:3500, hp:20, rate:.04, hours:24, fee:2, cost:1000, other:0, target:24,
+    surplus:10, export:.08, solarwindow:'', difficulty:145, days:365};
+  Object.entries(settings).forEach(([id, value]) => { elements[id].value = String(value); });
+  const location = {hash: ''};
+  const calc = vm.runInNewContext(script.slice(0, initialization)
+    + '\n({ miners, selectMiner, restoreScenario });', {
+    document: {getElementById: id => elements[id]}, URLSearchParams, location
+  });
+  assert.equal(calc.miners[0][0], 'Antminer S21');
+  assert.match(calc.miners[10][0], /Bitaxe Gamma 601/);
+  const m60 = calc.miners.findIndex(model => model[0] === 'MicroBT WhatsMiner M60S 188T');
+  assert.equal(m60, 11);
+  calc.selectMiner(m60);
+  assert.equal(elements.hash.valueAsNumber, 188);
+  assert.equal(elements.power.valueAsNumber, 3478);
+  const row = elements.rows.innerHTML.split('</tr>').find(row => row.includes('M60S 188T'));
+  assert.match(row, /href="https:\/\/shop\.whatsminer\.com\/products\/details\/66"/);
+  assert.match(row, /<td>188<\/td><td>3478<\/td><td>18\.5<\/td>/);
+  for (const [hash, power, index] of [[188, 3478, 11], [84, 2478, 9]]) {
+    location.hash = '#' + new URLSearchParams({...settings, scenario:'1', hash, power}).toString();
+    assert.equal(calc.restoreScenario(), true);
+    assert.equal(elements.preset.value, String(index));
+  }
 });
