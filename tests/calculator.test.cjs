@@ -88,7 +88,7 @@ test('solar CSV averages export energy and eligible runtime across complete days
   assert.throws(() => summarizeSolarCsv(tooManyDays, 60, 3000), /complete days/);
 });
 
-test('changing miner power recomputes runtime from the applied CSV without reapplying', async () => {
+test('changing miner power recomputes imported runtime and preserves a manual surplus', async () => {
   const elements = new Proxy({}, {get(target, id) {
     return target[id] ??= {
       value: '', min: '', max: '', validity: {},
@@ -103,17 +103,28 @@ test('changing miner power recomputes runtime from the applied CSV without reapp
   const csv = ['export_w', ...Array(16).fill(2500), ...Array(80).fill(0)].join('\n');
   elements['solar-file'].files = [{size: csv.length, text: async () => csv}];
   const loc = {hash: '', href: 'https://bitgrower.com/'};
+  let copiedUrl;
   const calc = vm.runInNewContext(script.slice(0, initialization)
-    + '\n({ applySolarCsv, selectMiner, render, restoreScenario, useManualSolar, miners });', {
-    document: {getElementById: id => elements[id]}, location: loc, URLSearchParams
+    + '\n({ applySolarCsv, selectMiner, render, restoreScenario, useManualSolar, copyScenario, miners });', {
+    document: {getElementById: id => elements[id]}, location: loc, URLSearchParams, URL,
+    navigator: {clipboard: {writeText: async url => { copiedUrl = url; }}}
   });
   await calc.applySolarCsv();
   assert.equal(Number(elements.surplus.value), 10);
   assert.equal(Number(elements.solarwindow.value), 4);
   const s21 = calc.miners.findIndex(m => m[2] === 3500);
   assert.notEqual(s21, -1);
+  elements.surplus.value = '11';
+  calc.useManualSolar('surplus');
+  calc.render();
+  await calc.copyScenario();
+  const csvParams = new URLSearchParams(new URL(copiedUrl).hash.slice(1));
+  assert.equal(csvParams.get('surplus'), '11');
+  assert.equal(csvParams.get('solarwindow'), '4');
+  assert.equal(csvParams.get('solarMode'), 'csv');
   calc.selectMiner(s21);
   assert.equal(Number(elements.solarwindow.value), 0);
+  assert.equal(Number(elements.surplus.value), 11);
   assert.match(elements.solarresults.innerHTML, /Modeled daily runtime<\/span><strong[^>]*>0 h/);
   elements.power.value = '2500';
   calc.render();
@@ -122,15 +133,18 @@ test('changing miner power recomputes runtime from the applied CSV without reapp
   calc.useManualSolar('solarwindow');
   calc.selectMiner(s21);
   assert.equal(Number(elements.solarwindow.value), 2);
+  await calc.copyScenario();
+  const manualParams = new URLSearchParams(new URL(copiedUrl).hash.slice(1));
+  assert.equal(manualParams.get('solarwindow'), '2');
+  assert.equal(manualParams.get('solarMode'), 'manual');
 
-  const params = new URLSearchParams({scenario: '1', solarMode: 'csv'});
+  const params = csvParams;
   for (const id of ['hash','power','hp','rate','hours','fee','cost','other','target',
     'surplus','export','solarwindow','difficulty','days']) {
     elements[id].cloneNode = () => ({
       id, value: '', validity: {valid: true},
       get valueAsNumber() { return this.value === '' ? NaN : Number(this.value); }
     });
-    params.set(id, id === 'power' ? '2478' : id === 'solarwindow' ? '4' : elements[id].value);
   }
   loc.hash = '#' + params.toString();
   calc.restoreScenario();
@@ -146,4 +160,9 @@ test('changing miner power recomputes runtime from the applied CSV without reapp
   calc.useManualSolar('solarwindow');
   calc.render();
   assert.match(elements.solarresults.innerHTML, />1 h</);
+  loc.hash = '#' + manualParams.toString();
+  calc.restoreScenario();
+  elements.power.value = '2500';
+  calc.render();
+  assert.match(elements.solarresults.innerHTML, />2 h</);
 });
