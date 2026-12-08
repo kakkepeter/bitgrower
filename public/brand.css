@@ -1,22 +1,44 @@
 .brand {
+  --brand-orange: #ffa63c;
   display: inline-flex;
-  align-items: center;
-  gap: .09em;
-  color: #edf3fa;
+  align-items: baseline;
+  color: #fff;
   font-weight: 800;
   letter-spacing: -.04em;
   text-decoration: none;
+  white-space: nowrap;
 }
 
-.brand-coin {
+.brand .brand-bit { color: var(--brand-orange); }
+.brand .brand-grower { color: #fff; }
+
+.brand-bitcoin,
+.brand-growth {
+  display: inline-block;
+  background: var(--brand-orange);
+}
+
+.brand-bitcoin {
+  width: .66em;
+  height: .91em;
+  margin-right: .04em;
+  vertical-align: -.1em;
+  mask: url("./bitcoin-wordmark-b.svg") center / contain no-repeat;
+}
+
+.brand-growth {
+  width: .83em;
+  height: .86em;
+  margin: 0 .025em;
+  vertical-align: -.01em;
+  clip-path: polygon(0 53%, 17% 53%, 26% 78%, 36% 43%, 49% 43%, 58% 69%, 72% 27%, 57% 27%, 100% 0, 94% 46%, 86% 36%, 66% 100%, 51% 100%, 42% 76%, 34% 100%, 18% 100%);
+}
+
+.hero-coin .brand-coin {
   display: block;
-  flex: none;
-  width: 1.14em;
   aspect-ratio: 1;
   background: url("./bitcoin-coin.webp") center / contain no-repeat;
 }
-
-.brand-word b { color: #ffa63c; }
 
 body.home {
   background: radial-gradient(ellipse at 82% 0, #243344 0, transparent 37rem), var(--bg);
