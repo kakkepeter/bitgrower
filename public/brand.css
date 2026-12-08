@@ -1,0 +1,105 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  color: #edf3fa;
+  font-weight: 800;
+  letter-spacing: -.04em;
+  text-decoration: none;
+}
+
+.brand-coin {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.4em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #f7931a;
+  color: #15110a;
+  line-height: 1;
+}
+
+.brand-coin span { transform: rotate(12deg); }
+.brand-word b { color: #ffa63c; }
+
+body.home {
+  background: radial-gradient(ellipse at 82% 0, #243344 0, transparent 37rem), var(--bg);
+}
+
+.home .hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(115px, 23vw, 255px);
+  align-items: center;
+  gap: clamp(14px, 4vw, 55px);
+  max-width: none;
+  margin: 20px 0 16px;
+  padding: clamp(26px, 5vw, 62px);
+  border: 1px solid #354354;
+  border-radius: 22px;
+  background: linear-gradient(125deg, #1a2a3b, #121b27 62%, #2d211b);
+  overflow: hidden;
+}
+
+.home .hero::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(circle, #587087 1px, transparent 1.5px) right top / 18px 18px;
+  mask-image: linear-gradient(105deg, transparent 40%, #000);
+  opacity: .31;
+  content: "";
+}
+
+.home .hero h1 {
+  max-width: 13ch;
+  font-size: clamp(2.2rem, 5.3vw, 4.7rem);
+  letter-spacing: -.055em;
+}
+
+.home .hero h1 span { color: #ffb456; }
+.home .hero .cta { box-shadow: 0 5px 22px #ffa63c28; }
+.home .hero .sub { max-width: 37rem; }
+
+.hero-coin {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid #f7931a50;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffab411f 0, transparent 70%);
+  box-shadow: inset 0 0 0 12px #f7931a0b, inset 0 0 0 13px #f7931a30;
+  font-size: clamp(2.9rem, 10vw, 8rem);
+}
+
+.hero-coin .brand-coin {
+  background: linear-gradient(140deg, #ffc067, #f7931a 56%, #d57000);
+  box-shadow: 0 0 38px #f7931a38, inset 0 0 0 1px #ffcf8877;
+}
+
+.home .panel {
+  background: linear-gradient(150deg, #1a2838, var(--panel) 47%);
+}
+
+.home .metric {
+  background: linear-gradient(155deg, #192738, #111b29);
+}
+
+.home .metric:has(.good) { border-color: #376658; }
+.home .metric:has(.bad) { border-color: #664850; }
+.home .notice { background: #192531; }
+
+@media (max-width: 620px) {
+  .home .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero-coin {
+    position: absolute;
+    z-index: -1;
+    top: 14px;
+    right: 14px;
+    width: 88px;
+    opacity: .19;
+    font-size: 2.45rem;
+  }
+}
