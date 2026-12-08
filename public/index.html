@@ -33,7 +33,10 @@ function economics({hash, power, hp, rate, hours, fee, other}) {
   const net = gross * retainedShare;
   const energy = power / 1000 * hours;
   const operatingCost = energy * rate + other;
-  const margin = net - operatingCost;
+  const rawMargin = net - operatingCost;
+  // Suppress subtraction noise at mathematical break-even, not small real margins.
+  const roundingError = 4 * Number.EPSILON * Math.max(Math.abs(net), Math.abs(operatingCost));
+  const margin = Number.isFinite(rawMargin) && Math.abs(rawMargin) <= roundingError ? 0 : rawMargin;
   const revenuePerHashprice = dailyPetahash * retainedShare;
   return {
     gross, net, energy, margin,
