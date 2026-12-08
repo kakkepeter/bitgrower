@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Calculate the chance of finding a Bitcoin block with your own hashrate and runtime. See how the average wait compares with the time to reach 50% or 95% odds.">
+  <title>Bitcoin Solo Mining Odds Explained | Bitgrower</title>
+  <link rel="canonical" href="https://bitgrower.com/guides/solo-mining-odds">
+  <link rel="stylesheet" href="./guides.css">
+</head>
+<body>
+  <main>
+    <nav aria-label="Bitgrower"><a href="../index.html">Bitgrower</a></nav>
+    <h1>What are your chances of solo mining a Bitcoin block?</h1>
+    <p>To estimate the chance of finding at least one block, start with your miner’s hashrate, its hours of operation per day, network difficulty, and the number of calendar days you plan to mine.</p>
+
+    <h2>Work through a one-year example</h2>
+    <p>At <strong>200 TH/s</strong>, running <strong>24 hours a day</strong> with an illustrative difficulty of <strong>145 trillion</strong>, the model gives about a <strong>1.01% chance</strong> of finding at least one block in 365 days. In other words, the chance of finding none is about 98.99% under the same assumptions.</p>
+    <ul>
+      <li><strong>68.4 years</strong> to reach a 50% chance.</li>
+      <li><strong>98.7 years</strong> of average waiting time, at which point the chance of at least one block is about 63%.</li>
+      <li><strong>295.6 years</strong> to reach a 95% chance.</li>
+    </ul>
+    <p>These long durations illustrate the odds at fixed difficulty and runtime. If the miner runs only 6 hours a day, the modeled average wait is four times longer, assuming the same hashrate and difficulty.</p>
+
+    <h2>How the calculator gets those numbers</h2>
+    <p>Multiply hashrate in hashes per second by the seconds spent mining to estimate the number of attempts. Divide that by difficulty × 2³² to estimate the expected number of blocks, λ. The Poisson model gives a probability of at least one block of <strong>1 − e<sup>−λ</sup></strong>.</p>
+    <aside>Under the same conditions, mining for a year without finding a block leaves the odds for the next year the same. The calculator estimates the chance of a block; it does not estimate a solo miner’s cash flow or payback.</aside>
+    <p><a href="../index.html#scenario=1&amp;section=solo&amp;hash=200&amp;power=3500&amp;hp=20&amp;rate=0.04&amp;hours=24&amp;fee=2&amp;cost=1000&amp;other=0&amp;target=24&amp;surplus=10&amp;export=0.08&amp;solarwindow=&amp;difficulty=145&amp;days=365">Load this example in the solo mining calculator</a></p>
+    <footer><a href="../legal.html">Legal &amp; privacy</a></footer>
+  </main>
+</body>
+</html>
