@@ -12,7 +12,7 @@
 <section class="panel" id="miners"><div class="eyebrow">02 / Hardware explorer</div><h2>Compare Bitcoin ASIC miners</h2><p class="sub">Rank sourced hardware variants using the same scenario above. Select a model to load its specifications into the calculator.</p><div class="fields"><label>Search miners<input id="search" type="search" placeholder="e.g. S21"></label><label>Sort by<select id="sort"><option value="profit">Daily operating margin</option><option value="efficiency">Energy efficiency</option><option value="hash">Hashrate</option><option value="power">Lowest power</option></select></label></div><div class="scroll"><table><thead><tr><th>Model / source</th><th>TH/s</th><th>W</th><th>J/TH</th><th>Break-even $/kWh</th><th>Margin/day</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><p class="small">Manufacturer nominal wall power is used where available. Hardware variants differ; actual performance and consumption vary. No live prices, merchant rankings or affiliate offers are included in this preview.</p></section>
 <div class="two"><section class="panel" id="solar"><div class="eyebrow">03 / Energy</div><h2>Solar mining calculator</h2><p class="sub">Compare mining with exporting surplus energy. Uses your selected ASIC, hashprice, pool fee and other daily operating costs. <a href="./guides/solar-mining.html">Find these inputs in your PV data</a>.</p><div class="fields"><label>Usable surplus (kWh/day)<input id="surplus" type="number" min="0" step="any" value="10"></label><label>Hours with enough surplus (optional)<input id="solarwindow" type="number" min="0" max="24" step="any" placeholder="24 h upper bound"></label><label>Export tariff ($/kWh)<input id="export" type="number" min="0" step="any" value="0.08"></label></div><details>
 <summary>Import solar export data</summary>
-<p class="small">Use a one-column CSV with the header <code>export_w</code> and one non-negative average export-power value in watts per interval. Include 1–31 complete days, with zeros when nothing was exported. The calculator uses daily averages across the file. The file stays in your browser. The runtime updates automatically when miner wall power changes. Editing the surplus or runtime fields switches back to manual inputs.</p>
+<p class="small">Use a one-column CSV with the header <code>export_w</code> and one non-negative average export-power value in watts per interval. Include 1–31 complete days, with zeros when nothing was exported. The calculator uses daily averages across the file. The file stays in your browser. The runtime updates automatically when miner wall power changes, even if you edit daily surplus. Edit the runtime field itself to replace the CSV-based hours.</p>
 <p class="small"><a href="./guides/solar-export-example.csv" download>Download the 15-minute example CSV</a></p>
 <div class="fields">
 <label>CSV file<input id="solar-file" type="file" accept=".csv,text/csv"></label>
@@ -111,14 +111,13 @@ let importedPower = null;
 let sharedSolarPower = null;
 function updateImportedSolar(power) {
   if (!importedSolar || power === importedPower) return;
-  const {days, surplus} = importedSolar;
-  $('surplus').value = surplus;
+  const {days} = importedSolar;
   $('solarwindow').value = eligibleSolarHours(importedSolar, power);
   importedPower = power;
-  $('solar-file-status').textContent = `Using daily averages from ${days} ${days === 1 ? 'day' : 'days'} for a ${fmt(power)} W miner.`;
+  $('solar-file-status').textContent = `Runtime based on ${days} ${days === 1 ? 'day' : 'days'} for a ${fmt(power)} W miner.`;
 }
 function useManualSolar(field) {
-  if (field === 'surplus' && sharedSolarPower !== null) return;
+  if (field !== 'solarwindow') return;
   if (importedSolar || sharedSolarPower !== null) {
     $('solar-file-status').textContent = 'Using manual solar inputs.';
   }
@@ -139,6 +138,7 @@ async function applySolarCsv() {
     if (!Number.isFinite(power)) throw new Error('Enter a valid miner wall power first.');
     const minutes = Number($('solar-interval').value);
     importedSolar = parseSolarCsv(text, minutes);
+    $('surplus').value = importedSolar.surplus;
     importedPower = sharedSolarPower = null;
     updateImportedSolar(power);
     render();
