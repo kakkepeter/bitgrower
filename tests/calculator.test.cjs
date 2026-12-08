@@ -280,3 +280,38 @@ test('unknown hardware cost does not hide unrelated results and shares as blank,
   assert.equal(elements.cost.value, '0', 'incomplete links still rejected instead of inventing a value');
   assert.match(elements['scenario-status'].textContent, /incomplete or invalid/);
 });
+
+test('hardware presets can recover missing selected hash or power without inventing market margins', () => {
+  const elements = new Proxy({}, {get(target, id) {
+    return target[id] ??= {
+      id, value: '', min: '', max: '', validity: {},
+      get valueAsNumber() { return this.value === '' ? NaN : Number(this.value); },
+      focus() {}, scrollIntoView() {},
+      set textContent(value) { this.text = value; this.innerHTML = ''; },
+      get textContent() { return this.text; }
+    };
+  }});
+  Object.entries({hp:20, rate:.04, hours:24, fee:2, cost:1000, other:0, target:24,
+    surplus:10, export:.08, difficulty:145, days:365}).forEach(([id, value]) => { elements[id].value = String(value); });
+  const calc = vm.runInNewContext(script.slice(0, initialization)
+    + '\n({ render, useMinerFromTable });', {
+    document: {getElementById: id => elements[id]}
+  });
+  const rowAction = {target: {closest: () => ({dataset: {miner: '2'}})}};
+  for (const [hash, power] of [['', '3500'], ['200', ''], ['', '']]) {
+    elements.hash.value = hash;
+    elements.power.value = power;
+    calc.render();
+    assert.match(elements.results.textContent, /Enter valid calculator values/);
+    assert.equal((elements.rows.innerHTML.match(/<tr>/g) ?? []).length, 11);
+    assert.match(elements.rows.innerHTML, /Use Antminer S21 XP in the calculator/);
+    calc.useMinerFromTable(rowAction);
+    assert.equal(elements.hash.valueAsNumber, 270);
+    assert.equal(elements.power.valueAsNumber, 3645);
+    assert.match(elements.results.innerHTML, /Daily operating margin/);
+  }
+  elements.power.value = '';
+  elements.rate.value = '';
+  calc.render();
+  assert.equal(elements.rows.innerHTML, '', 'do not show stale or guessed financial comparisons when rate is also invalid');
+});
