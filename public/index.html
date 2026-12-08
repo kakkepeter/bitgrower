@@ -212,6 +212,13 @@ async function copyScenario() {
   }
 }
 function selectMiner(i){const m=miners[i];if(!m)return;$('preset').value=String(i);$('hash').value=m[1];$('power').value=m[2];render();}
+function useMinerFromTable(event) {
+  const button = event.target.closest?.('button[data-miner]');
+  if (!button) return;
+  selectMiner(Number(button.dataset.miner));
+  $('preset').focus({preventScroll: true});
+  $('calculator').scrollIntoView();
+}
 function payback(cost, margin) {
   return margin > 0 ? fmt(cost / margin * 12 / 365.25, 1) + ' months' : 'No positive margin';
 }
@@ -225,7 +232,7 @@ function renderSensitivity(scenario) {
 }
 function render(){const c=current();if(Object.values(c).some(n=>!Number.isFinite(n))){for(const id of ['results','solarresults','solores'])$(id).textContent='Enter valid calculator values within the indicated ranges.';$('rows').innerHTML='';$('sensitivity').innerHTML='<tr><td colspan="4">Enter valid calculator values.</td></tr>';return;}const e=economics(c);$('results').innerHTML=metric('Daily revenue after pool fee',money(e.net))+metric('Daily electricity cost',money(e.energy*c.rate))+metric('Daily operating margin',money(e.margin),cls(e.margin))+metric('Average monthly margin',money(e.margin*365.25/12),cls(e.margin))+metric('Break-even electricity',tariff(e.breakEven))+metric('Break-even gross hashprice',e.breakEvenHashprice===null?'—':money(e.breakEvenHashprice)+' / PH/day')+metric('Simple hardware payback',payback(c.cost,e.margin))+metric('Max. hardware cost for target',money(Math.max(0,e.margin)*c.target*365.25/12))+metric('Daily energy',fmt(e.energy)+' kWh');
 renderSensitivity(c);
-let list=miners.map((m,i)=>({m,i,e:economics({...c,hash:m[1],power:m[2]})})).filter(x=>x.m[0].toLowerCase().includes($('search').value.toLowerCase()));const sort=$('sort').value;list.sort((a,b)=>sort==='profit'?b.e.margin-a.e.margin:sort==='hash'?b.m[1]-a.m[1]:sort==='power'?a.m[2]-b.m[2]:a.m[2]/a.m[1]-b.m[2]/b.m[1]);$('rows').innerHTML=list.map(({m,i,e})=>`<tr><td>${m[0]} <a href="${sources[m[3]]}" target="_blank" rel="noopener noreferrer" aria-label="Source for ${m[0]}">↗</a></td><td>${m[1]}</td><td>${m[2]}</td><td>${fmt(m[2]/m[1],1)}</td><td>${tariff(e.breakEven)}</td><td class="${cls(e.margin)}">${money(e.margin)}</td><td><button type="button" data-miner="${i}">Use</button></td></tr>`).join('')||'<tr><td colspan="7">No matching miners.</td></tr>';
+let list=miners.map((m,i)=>({m,i,e:economics({...c,hash:m[1],power:m[2]})})).filter(x=>x.m[0].toLowerCase().includes($('search').value.toLowerCase()));const sort=$('sort').value;list.sort((a,b)=>sort==='profit'?b.e.margin-a.e.margin:sort==='hash'?b.m[1]-a.m[1]:sort==='power'?a.m[2]-b.m[2]:a.m[2]/a.m[1]-b.m[2]/b.m[1]);$('rows').innerHTML=list.map(({m,i,e})=>`<tr><td>${m[0]} <a href="${sources[m[3]]}" target="_blank" rel="noopener noreferrer" aria-label="Source for ${m[0]}">↗</a></td><td>${m[1]}</td><td>${m[2]}</td><td>${fmt(m[2]/m[1],1)}</td><td>${tariff(e.breakEven)}</td><td class="${cls(e.margin)}">${money(e.margin)}</td><td><button type="button" data-miner="${i}" aria-label="Use ${m[0]} in the calculator">Use</button></td></tr>`).join('')||'<tr><td colspan="7">No matching miners.</td></tr>';
 updateImportedSolar(c.power);
 const availableHours = $('solarwindow').value === '' && !$('solarwindow').validity.badInput
   ? 24 : val('solarwindow');
@@ -256,7 +263,7 @@ if (!Number.isFinite(difficulty) || !Number.isFinite(days)) {
     + metric('Time for a 95% chance', formatWait(solo.p95Days));
 }
 }
-miners.forEach((m,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=m[0];$('preset').append(option)});$('preset').value='0';$('preset').addEventListener('change',()=>selectMiner(Number($('preset').value)));document.querySelectorAll('input:not([readonly]):not([type=file]), #sort').forEach(el=>el.addEventListener('input',()=>{if(['hash','power'].includes(el.id))$('preset').value='custom';if(['surplus','solarwindow'].includes(el.id))useManualSolar(el.id);render()}));$('rows').addEventListener('click',e=>{if(e.target.dataset.miner!==undefined){selectMiner(Number(e.target.dataset.miner));$('calculator').scrollIntoView();}});
+miners.forEach((m,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=m[0];$('preset').append(option)});$('preset').value='0';$('preset').addEventListener('change',()=>selectMiner(Number($('preset').value)));document.querySelectorAll('input:not([readonly]):not([type=file]), #sort').forEach(el=>el.addEventListener('input',()=>{if(['hash','power'].includes(el.id))$('preset').value='custom';if(['surplus','solarwindow'].includes(el.id))useManualSolar(el.id);render()}));$('rows').addEventListener('click', useMinerFromTable);
 $('copy-scenario').addEventListener('click', copyScenario);
 $('apply-solar-file').addEventListener('click', applySolarCsv);
 restoreScenario();

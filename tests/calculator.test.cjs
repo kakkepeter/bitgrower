@@ -194,3 +194,34 @@ test('mathematical break-even shows zero margin and no payback despite floating-
   assert.ok(calculator.economics({...cases[0], hp:36.45 + 1e-10}).margin > 0);
   assert.ok(calculator.economics({...cases[0], hp:36.45 - 1e-10}).margin < 0);
 });
+
+test('hardware explorer actions identify each miner and focus its selected preset', () => {
+  const actions = [];
+  const elements = new Proxy({}, {get(target, id) {
+    return target[id] ??= {
+      value: '', min: '', max: '', validity: {},
+      get valueAsNumber() { return this.value === '' ? NaN : Number(this.value); },
+      focus: options => actions.push([id, 'focus', options.preventScroll]),
+      scrollIntoView: () => actions.push([id, 'scroll'])
+    };
+  }});
+  Object.entries({hash:200, power:3500, hp:20, rate:.04, hours:24, fee:2, cost:1000, other:0, target:24})
+    .forEach(([id, value]) => { elements[id].value = String(value); });
+  const calculator = vm.runInNewContext(script.slice(0, initialization)
+    + '\n({ render, useMinerFromTable });', {
+    document: {getElementById: id => elements[id]}
+  });
+  calculator.render();
+  assert.match(elements.rows.innerHTML, /aria-label="Use Antminer S21 XP in the calculator">Use<\/button>/);
+  assert.match(elements.rows.innerHTML, /aria-label="Use Antminer S21 in the calculator">Use<\/button>/);
+  calculator.useMinerFromTable({target: {closest: () => null}});
+  assert.deepEqual(actions, []);
+  calculator.useMinerFromTable({target: {closest: selector => {
+    assert.equal(selector, 'button[data-miner]');
+    return {dataset: {miner: '2'}};
+  }}});
+  assert.equal(Number(elements.hash.value), 270);
+  assert.equal(Number(elements.power.value), 3645);
+  assert.equal(elements.preset.value, '2');
+  assert.deepEqual(actions, [['preset', 'focus', true], ['calculator', 'scroll']]);
+});
