@@ -11,9 +11,25 @@ assert.ok(script, 'The calculator must have an inline script');
 // Load the calculator definitions before the browser-only initialization.
 const initialization = script.indexOf('miners.forEach(');
 assert.notEqual(initialization, -1, 'Calculator initialization marker is missing');
-const { economics, solar, odds, summarizeSolarCsv } = vm.runInNewContext(
-  script.slice(0, initialization) + '\n({ economics, solar, odds, summarizeSolarCsv });'
+const { economics, solar, odds, summarizeSolarCsv, usedAsicOffer } = vm.runInNewContext(
+  script.slice(0, initialization) + '\n({ economics, solar, odds, summarizeSolarCsv, usedAsicOffer });'
 );
+
+function calculatorDocument(elements) {
+  const purchaseFields = {
+    'used-condition': {value: 'unknown'},
+    'used-price': {valueAsNumber: NaN, min: '0', max: ''},
+    'used-delivery': {valueAsNumber: 0, min: '0', max: ''},
+    'used-reserve': {valueAsNumber: 0, min: '0', max: ''},
+    'used-new': {value: '', validity: {}},
+    'used-results': {},
+    'used-evidence-status': {}
+  };
+  return {
+    getElementById: id => elements[id] ?? purchaseFields[id],
+    querySelectorAll: () => []
+  };
+}
 
 const scenario = {
   hash: 120, power: 3000, hp: 40, rate: 0.08, hours: 24, fee: 2, other: 0
@@ -106,7 +122,7 @@ test('changing miner power recomputes imported runtime and preserves a manual su
   let copiedUrl;
   const calc = vm.runInNewContext(script.slice(0, initialization)
     + '\n({ applySolarCsv, selectMiner, render, restoreScenario, useManualSolar, copyScenario, miners });', {
-    document: {getElementById: id => elements[id]}, location: loc, URLSearchParams, URL,
+    document: calculatorDocument(elements), location: loc, URLSearchParams, URL,
     navigator: {clipboard: {writeText: async url => { copiedUrl = url; }}}
   });
   await calc.applySolarCsv();
@@ -180,7 +196,7 @@ test('mathematical break-even shows zero margin and no payback despite floating-
   }});
   const calculator = vm.runInNewContext(script.slice(0, initialization)
     + '\n({ economics, render });', {
-    document: {getElementById: id => elements[id]}
+    document: calculatorDocument(elements)
   });
   for (const input of cases) {
     const {net, energy, margin} = calculator.economics(input);
@@ -209,7 +225,7 @@ test('hardware explorer actions identify each miner and focus its selected prese
     .forEach(([id, value]) => { elements[id].value = String(value); });
   const calculator = vm.runInNewContext(script.slice(0, initialization)
     + '\n({ render, useMinerFromTable });', {
-    document: {getElementById: id => elements[id]}
+    document: calculatorDocument(elements)
   });
   calculator.render();
   assert.match(elements.rows.innerHTML, /aria-label="Use Antminer S21 XP in the calculator">Use<\/button>/);
@@ -245,7 +261,7 @@ test('unknown hardware cost does not hide unrelated results and shares as blank,
   const location = {href: 'https://bitgrower.com/', hash: ''};
   const calc = vm.runInNewContext(script.slice(0, initialization)
     + '\n({ render, copyScenario, restoreScenario });', {
-    document: {getElementById: id => elements[id]}, URL, URLSearchParams, location,
+    document: calculatorDocument(elements), URL, URLSearchParams, location,
     navigator: {clipboard: {writeText: async url => { copiedUrl = url; }}}
   });
   calc.render();
@@ -295,7 +311,7 @@ test('hardware presets can recover missing selected hash or power without invent
     surplus:10, export:.08, difficulty:145, days:365}).forEach(([id, value]) => { elements[id].value = String(value); });
   const calc = vm.runInNewContext(script.slice(0, initialization)
     + '\n({ render, useMinerFromTable, miners });', {
-    document: {getElementById: id => elements[id]}
+    document: calculatorDocument(elements)
   });
   const rowAction = {target: {closest: () => ({dataset: {miner: '2'}})}};
   for (const [hash, power] of [['', '3500'], ['200', ''], ['', '']]) {
@@ -338,8 +354,8 @@ test('valid same-tab scenario links replace calculator and async CSV/copy state'
   elements['solar-file'].files = [{size: csv.length, text: async () => csv}];
   let writeClipboard = async () => { throw new Error('test fallback'); };
   vm.runInNewContext(script, {
-    document: {getElementById: id => elements[id], createElement: () => ({}),
-      querySelectorAll: () => [elements.surplus, elements.power]},
+    document: {...calculatorDocument(elements), createElement: () => ({}),
+      querySelectorAll: selector => selector === ".used-evidence" ? [] : [elements.surplus, elements.power]},
     window: {addEventListener: (name, callback) => { events[name] = callback; }},
     navigator: {clipboard: {writeText: url => writeClipboard(url)}},
     location, URL, URLSearchParams, requestAnimationFrame: callback => callback()
@@ -409,7 +425,7 @@ test('MicroBT M60S preset uses official nominal specs without renumbering existi
   const location = {hash: ''};
   const calc = vm.runInNewContext(script.slice(0, initialization)
     + '\n({ miners, selectMiner, restoreScenario });', {
-    document: {getElementById: id => elements[id]}, URLSearchParams, location
+    document: calculatorDocument(elements), URLSearchParams, location
   });
   assert.equal(calc.miners[0][0], 'Antminer S21');
   assert.match(calc.miners[10][0], /Bitaxe Gamma 601/);
@@ -426,4 +442,16 @@ test('MicroBT M60S preset uses official nominal specs without renumbering existi
     assert.equal(calc.restoreScenario(), true);
     assert.equal(elements.preset.value, String(index));
   }
+});
+
+
+test('used ASIC offers include landed costs and reserve and account for a cheaper new unit', () => {
+  const offer = usedAsicOffer(2, 24, 700, 50, 100, 800);
+  assert.equal(offer.total, 850);
+  assert.equal(offer.ceiling, 650);
+  assert.equal(offer.newSavings, -50);
+  assert.equal(offer.withinBudget, false);
+  assert.equal(usedAsicOffer(2, 24, 700, 50, 100, null).withinBudget, true);
+  assert.equal(usedAsicOffer(0, 24, 0, 0, 0, null).withinBudget, false);
+  assert.equal(usedAsicOffer(1, 1, 0, 50, 100, null).ceiling, 0);
 });
