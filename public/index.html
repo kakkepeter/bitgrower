@@ -278,8 +278,10 @@ function usedAsicOffer(margin, target, price, delivery, reserve, newPrice) {
   const extras = delivery + reserve;
   const budget = Math.max(0, margin) * target * 365.25 / 12;
   const total = price + extras;
-  const ceiling = Math.max(0, Math.min(budget, newPrice ?? Infinity) - extras);
-  return {total, ceiling, newSavings: newPrice === null ? null : newPrice - total,
+  const belowNew = newPrice !== null && newPrice <= budget;
+  const ceiling = margin <= 0 || extras > budget || (newPrice !== null && extras >= newPrice)
+    ? null : Math.min(budget, newPrice ?? Infinity) - extras;
+  return {total, ceiling, belowNew, newSavings: newPrice === null ? null : newPrice - total,
     withinBudget: margin > 0 && total <= budget && (newPrice === null || total < newPrice)};
 }
 
@@ -310,7 +312,7 @@ function renderUsedAsic(scenario, validScenario) {
   }
   const {margin} = economics(scenario);
   const offer = usedAsicOffer(margin, scenario.target, price, delivery, reserve, newPrice);
-  if (!Number.isFinite(offer.total) || !Number.isFinite(offer.ceiling) || !Number.isFinite(margin)) {
+  if (!Number.isFinite(offer.total) || (offer.ceiling !== null && !Number.isFinite(offer.ceiling)) || !Number.isFinite(margin)) {
     result.textContent = 'The entered amounts are too large to model.';
     return;
   }
@@ -318,7 +320,8 @@ function renderUsedAsic(scenario, validScenario) {
     : margin <= 0 ? 'No positive operating margin'
     : offer.withinBudget ? 'Within modeled budget' : 'Outside modeled budget or new unit costs the same or less';
   result.innerHTML = metric('Total used cost incl. reserve', money(offer.total))
-    + metric('Modeled ceiling for asking price', money(offer.ceiling))
+    + metric(offer.ceiling !== null && offer.belowNew ? 'Asking price must be below' : 'Modeled ceiling for asking price',
+      offer.ceiling === null ? 'No qualifying price' : money(offer.ceiling))
     + metric('Simple payback', payback(offer.total, margin))
     + metric('Savings vs. new incl. reserve', offer.newSavings === null ? 'Enter a new price' : money(offer.newSavings))
     + metric('Price assessment', assessment);
