@@ -1,6 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bitgrower — Bitcoin Mining Profitability & ASIC Comparison</title><meta name="description" content="Compare Bitcoin ASIC miners, estimate electricity break-even, solar mining economics and solo mining probability using transparent assumptions."><link rel="canonical" href="https://bitgrower.com/"><meta name="theme-color" content="#101722"><link rel="stylesheet" href="./brand.css"><style>
 :root{color-scheme:dark;--bg:#101722;--panel:#172231;--line:#304052;--txt:#edf3fa;--muted:#a9bacb;--accent:#ffa63c;--good:#76d6a5;--bad:#ff9292}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 system-ui,sans-serif}a{color:var(--accent)}header,main,footer{max-width:1180px;margin:auto;padding:20px 24px}header{display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid var(--line);flex-wrap:wrap}.logo{font-size:25px;font-weight:800;letter-spacing:-1px;text-decoration:none;color:var(--txt)}.logo b{color:var(--accent)}nav{display:flex;gap:18px;flex-wrap:wrap}nav a{font-size:14px;color:var(--muted);text-decoration:none}nav a:hover{color:var(--accent)}.hero{padding:42px 0 24px;max-width:850px}.eyebrow{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);font-weight:750}h1{font-size:clamp(38px,6vw,68px);letter-spacing:-.05em;line-height:1.04;margin:12px 0 16px}h2{font-size:25px;letter-spacing:-.025em;margin:0 0 10px}p{margin:8px 0 14px}.sub{color:var(--muted);max-width:720px}.panel{background:var(--panel);border:1px solid var(--line);padding:22px;border-radius:15px;margin:18px 0}.notice{border-left:3px solid var(--accent);padding:12px 15px;background:#1f2936;color:var(--muted);font-size:14px;border-radius:4px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px;margin:20px 0}label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted)}input,select,button{font:inherit;border:1px solid #405065;border-radius:8px;padding:10px 12px;background:#101722;color:var(--txt);width:100%;min-width:0}button,.cta{cursor:pointer;background:var(--accent);color:#18202b;font-weight:750;border:0;text-decoration:none;display:inline-block;width:auto;padding:10px 16px;border-radius:8px}button:hover,.cta:hover{filter:brightness(1.1)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:15px 0}.metric{background:#101a27;border:1px solid var(--line);border-radius:10px;padding:14px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:23px;margin-top:3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.good{color:var(--good)}.bad{color:var(--bad)}.small{font-size:13px;color:var(--muted)}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid var(--line);padding:12px 10px}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-size:12px}td button{font-size:12px;padding:6px 9px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two .panel{margin:0}.hero .cta{margin-top:8px}footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line)}details{margin-top:16px}summary{cursor:pointer;color:var(--muted)}@media(max-width:720px){.two{grid-template-columns:1fr}header,main,footer{padding:16px}.panel{padding:15px}.hero{padding-top:25px}}
-</style></head><body class="home"><header><a class="brand logo" href="#" aria-label="Bitgrower"><span class="brand-bit" aria-hidden="true"><span class="brand-bitcoin"></span>it</span><span class="brand-grower" aria-hidden="true">gro<span class="brand-growth"></span>er</span></a><nav aria-label="Main navigation"><a href="#calculator">Calculator</a><a href="#miners">ASIC Explorer</a><a href="#solar">Solar</a><a href="#solo">Solo odds</a><a href="#method">Methodology</a></nav></header><main><section class="hero"><div><h1>Bitcoin mining <span>profitability</span></h1><p class="sub">Compare ASIC miners, find your break-even electricity price and model your mining economics before you spend a dollar.</p><a class="cta" href="#calculator">Calculate profitability</a></div><div class="hero-coin" aria-hidden="true"><span class="brand-coin"></span></div></section><div class="notice"><strong>Scenario mode.</strong> The starting hashprice of $20/PH/day and difficulty of 145 T are illustrative assumptions, not live market data. Change them to test your own scenario.</div>
+#used-asic .used-evidence{width:auto;margin-right:.45rem} #used-asic h3 ~ label{display:block;margin:.65rem 0}
+</style></head><body class="home"><header><a class="brand logo" href="#" aria-label="Bitgrower"><span class="brand-bit" aria-hidden="true"><span class="brand-bitcoin"></span>it</span><span class="brand-grower" aria-hidden="true">gro<span class="brand-growth"></span>er</span></a><nav aria-label="Main navigation"><a href="#calculator">Calculator</a><a href="#miners">ASIC Explorer</a><a href="#used-asic">Used ASIC Check</a><a href="#solar">Solar</a><a href="#solo">Solo odds</a><a href="#method">Methodology</a></nav></header><main><section class="hero"><div><h1>Bitcoin mining <span>profitability</span></h1><p class="sub">Compare ASIC miners, find your break-even electricity price and model your mining economics before you spend a dollar.</p><a class="cta" href="#calculator">Calculate profitability</a></div><div class="hero-coin" aria-hidden="true"><span class="brand-coin"></span></div></section><div class="notice"><strong>Scenario mode.</strong> The starting hashprice of $20/PH/day and difficulty of 145 T are illustrative assumptions, not live market data. Change them to test your own scenario.</div>
 <section class="panel" id="calculator"><div class="eyebrow">01 / Decision engine</div><h2>Bitcoin mining profitability calculator</h2><p class="sub">Estimate operating margin and a maximum hardware purchase price for your target payback period. <a href="./guides/mining-profitability.html">See a worked profitability example</a>.</p><div class="fields"><label>ASIC preset<select id="preset"><option value="custom">Custom</option></select></label><label>Hashrate (TH/s)<input id="hash" type="number" min="0" max="1000000000" step="any" value="200"></label><label>Wall power (W)<input id="power" type="number" min="1" max="1000000000" step="any" value="3500"></label><label>Gross hashprice ($/PH/day)<input id="hp" type="number" min="0" step="any" value="20"></label><label>Electricity ($/kWh)<input id="rate" type="number" min="0" step="any" value="0.04"></label><label>Operating hours/day<input id="hours" type="number" min="0" max="24" step="any" value="24"></label><label>Pool fee (%)<input id="fee" type="number" min="0" max="100" step="any" value="2"></label><label>Hardware cost ($, optional)<input id="cost" type="number" min="0" step="any" value="1000"></label><label>Other operating costs ($/day)<input id="other" type="number" min="0" step="any" value="0"></label><label>Target payback (months)<input id="target" type="number" min="1" max="120" step="any" value="24"></label></div><div class="metrics" id="results" aria-live="polite"></div><p><button id="copy-scenario" type="button">Copy scenario link</button></p>
 <p id="scenario-status" class="small" role="status"></p>
 <div id="scenario-fallback" hidden><div class="fields"><label>Scenario link<input id="scenario-link" type="text" readonly></label></div></div><h3>Hashprice sensitivity</h3>
@@ -10,6 +11,24 @@
 <tbody id="sensitivity"></tbody>
 </table></div><p class="small">Operating margin is after the specified electricity, pool fee and other operating costs, before tax and financing. Simple payback assumes constant conditions, no resale value and no future changes in difficulty or BTC price.</p></section>
 <section class="panel" id="miners"><div class="eyebrow">02 / Hardware explorer</div><h2>Compare Bitcoin ASIC miners</h2><p class="sub">Rank sourced hardware variants using the same scenario above. Select a model to load its specifications into the calculator.</p><div class="fields"><label>Search miners<input id="search" type="search" placeholder="e.g. S21"></label><label>Sort by<select id="sort"><option value="profit">Daily operating margin</option><option value="efficiency">Energy efficiency</option><option value="hash">Hashrate</option><option value="power">Lowest power</option></select></label></div><div class="scroll"><table><thead><tr><th>Model / source</th><th>TH/s</th><th>W</th><th>J/TH</th><th>Break-even $/kWh</th><th>Margin/day</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><p class="small">Manufacturer nominal wall power is used where available. Hardware variants differ; actual performance and consumption vary. No live prices, merchant rankings or affiliate offers are included in this preview.</p></section>
+<section class="panel" id="used-asic">
+<h2>Used Bitcoin ASIC purchase check</h2>
+<p class="sub">Use the <a href="#calculator">calculator above</a> to select the offered miner and set your electricity cost, runtime and target payback. Enter measured hashrate and wall power when you have them. Use USD for every price.</p>
+<div class="fields">
+<label>Seller's asking price ($)<input id="used-price" type="number" min="0" step="any"></label>
+<label>Shipping, tax and import costs ($)<input id="used-delivery" type="number" min="0" step="any" value="0"></label>
+<label>Repair reserve ($)<input id="used-reserve" type="number" min="0" step="any" value="0"></label>
+<label>Equivalent new unit, delivered ($, optional)<input id="used-new" type="number" min="0" step="any"></label>
+<label>Reported condition<select id="used-condition"><option value="unknown">Unknown</option><option value="working">Working</option><option value="repaired">Previously repaired</option><option value="faulty">Faulty or sold for parts</option></select></label>
+</div>
+<div class="metrics" id="used-results" aria-live="polite"></div>
+<p class="small">The price ceiling assumes constant operating margin and uses the selected payback target. A cheaper equivalent new offer also caps the used price. Allow additional room for warranty differences and downtime when comparing offers.</p>
+<h3>Evidence to request before paying</h3>
+<label><input type="checkbox" class="used-evidence"> Exact model and serial number match the listing and the unit's label</label>
+<label><input type="checkbox" class="used-evidence"> Sustained hashing test shows all boards active, stable hashrate and temperatures, and measured wall power</label>
+<label><input type="checkbox" class="used-evidence"> Seller supplied photos of the connectors and boards, repair history and clear return or warranty terms</label>
+<p id="used-evidence-status" class="small" role="status"></p>
+</section>
 <div class="two"><section class="panel" id="solar"><div class="eyebrow">03 / Energy</div><h2>Solar mining calculator</h2><p class="sub">Compare mining with exporting surplus energy. Uses your selected ASIC, hashprice, pool fee and other daily operating costs. <a href="./guides/solar-mining.html">Find these inputs in your PV data</a>.</p><div class="fields"><label>Usable surplus (kWh/day)<input id="surplus" type="number" min="0" step="any" value="10"></label><label>Hours with enough surplus (optional)<input id="solarwindow" type="number" min="0" max="24" step="any" placeholder="24 h upper bound"></label><label>Export tariff ($/kWh)<input id="export" type="number" min="0" step="any" value="0.08"></label></div><details>
 <summary>Import solar export data</summary>
 <p class="small">Use a one-column CSV with the header <code>export_w</code> and one non-negative average export-power value in watts per interval. Include 1–31 complete days, with zeros when nothing was exported. The calculator uses daily averages across the file. The file stays in your browser. The runtime updates automatically when miner wall power changes, even if you edit daily surplus. Edit the runtime field itself to replace the CSV-based hours.</p>
@@ -255,9 +274,60 @@ function renderSensitivity(scenario) {
 function renderHardwareComparison(c) {
 let list=miners.map((m,i)=>({m,i,e:economics({...c,hash:m[1],power:m[2]})})).filter(x=>x.m[0].toLowerCase().includes($('search').value.toLowerCase()));const sort=$('sort').value;list.sort((a,b)=>sort==='profit'?b.e.margin-a.e.margin:sort==='hash'?b.m[1]-a.m[1]:sort==='power'?a.m[2]-b.m[2]:a.m[2]/a.m[1]-b.m[2]/b.m[1]);$('rows').innerHTML=list.map(({m,i,e})=>`<tr><td>${m[0]} <a href="${sources[m[3]]}" target="_blank" rel="noopener noreferrer" aria-label="Source for ${m[0]}">↗</a></td><td>${m[1]}</td><td>${m[2]}</td><td>${fmt(m[2]/m[1],1)}</td><td>${tariff(e.breakEven)}</td><td class="${cls(e.margin)}">${money(e.margin)}</td><td><button type="button" data-miner="${i}" aria-label="Use ${m[0]} in the calculator">Use</button></td></tr>`).join('')||'<tr><td colspan="7">No matching miners.</td></tr>';
 }
+function usedAsicOffer(margin, target, price, delivery, reserve, newPrice) {
+  const extras = delivery + reserve;
+  const budget = Math.max(0, margin) * target * 365.25 / 12;
+  const total = price + extras;
+  const ceiling = Math.max(0, Math.min(budget, newPrice ?? Infinity) - extras);
+  return {total, ceiling, newSavings: newPrice === null ? null : newPrice - total,
+    withinBudget: margin > 0 && total <= budget && (newPrice === null || total < newPrice)};
+}
+
+function renderUsedAsic(scenario, validScenario) {
+  const evidence = [...document.querySelectorAll('.used-evidence')];
+  const missing = evidence.filter(item => !item.checked).length;
+  const condition = $('used-condition').value;
+  const notes = {
+    unknown: 'Confirm the condition before paying.',
+    repaired: 'Ask which parts were repaired or replaced and request a post-repair test.',
+    faulty: 'The model assumes a working miner. Confirm repair costs and working performance before relying on the estimate.'
+  };
+  $('used-evidence-status').textContent = [
+    missing ? missing + ' evidence checks still open.' : 'All evidence checks marked complete.',
+    notes[condition]
+  ].filter(Boolean).join(' ');
+
+  const price = val('used-price');
+  const delivery = val('used-delivery');
+  const reserve = val('used-reserve');
+  const newInput = $('used-new');
+  const newPrice = newInput.value === '' && !newInput.validity.badInput ? null : val('used-new');
+  const result = $('used-results');
+  if (!validScenario || ![price, delivery, reserve].every(Number.isFinite)
+      || (newPrice !== null && !Number.isFinite(newPrice))) {
+    result.textContent = 'Enter a valid asking price, costs and mining scenario to compare the offer.';
+    return;
+  }
+  const {margin} = economics(scenario);
+  const offer = usedAsicOffer(margin, scenario.target, price, delivery, reserve, newPrice);
+  if (!Number.isFinite(offer.total) || !Number.isFinite(offer.ceiling) || !Number.isFinite(margin)) {
+    result.textContent = 'The entered amounts are too large to model.';
+    return;
+  }
+  const assessment = condition === 'faulty' ? 'Working performance unverified'
+    : margin <= 0 ? 'No positive operating margin'
+    : offer.withinBudget ? 'Within modeled budget' : 'Outside modeled budget or new unit costs the same or less';
+  result.innerHTML = metric('Total used cost incl. reserve', money(offer.total))
+    + metric('Modeled ceiling for asking price', money(offer.ceiling))
+    + metric('Simple payback', payback(offer.total, margin))
+    + metric('Savings vs. new incl. reserve', offer.newSavings === null ? 'Enter a new price' : money(offer.newSavings))
+    + metric('Price assessment', assessment);
+}
+
 function render() {
 const c = current();
 const invalidFields = calculatorFields.filter(id => id !== 'cost' && !Number.isFinite(c[id]));
+renderUsedAsic(c, invalidFields.length === 0);
 if (invalidFields.length) {
   for (const id of ['results', 'solarresults', 'solores']) {
     $(id).textContent = 'Enter valid calculator values within the indicated ranges.';
@@ -300,7 +370,7 @@ if (!Number.isFinite(difficulty) || !Number.isFinite(days)) {
     + metric('Time for a 95% chance', formatWait(solo.p95Days));
 }
 }
-miners.forEach((m,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=m[0];$('preset').append(option)});$('preset').value='0';$('preset').addEventListener('change',()=>selectMiner(Number($('preset').value)));document.querySelectorAll('input:not([readonly]):not([type=file]), #sort').forEach(el=>el.addEventListener('input',()=>{if(['hash','power'].includes(el.id))$('preset').value='custom';if(['surplus','solarwindow'].includes(el.id))useManualSolar(el.id);render()}));$('rows').addEventListener('click', useMinerFromTable);
+miners.forEach((m,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=m[0];$('preset').append(option)});$('preset').value='0';$('preset').addEventListener('change',()=>selectMiner(Number($('preset').value)));document.querySelectorAll('input:not([readonly]):not([type=file]), #sort, #used-condition').forEach(el=>el.addEventListener('input',()=>{if(['hash','power'].includes(el.id))$('preset').value='custom';if(['surplus','solarwindow'].includes(el.id))useManualSolar(el.id);render()}));$('rows').addEventListener('click', useMinerFromTable);
 $('copy-scenario').addEventListener('click', copyScenario);
 $('apply-solar-file').addEventListener('click', applySolarCsv);
 restoreScenario();
