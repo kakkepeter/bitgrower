@@ -453,5 +453,38 @@ test('used ASIC offers include landed costs and reserve and account for a cheape
   assert.equal(offer.withinBudget, false);
   assert.equal(usedAsicOffer(2, 24, 700, 50, 100, null).withinBudget, true);
   assert.equal(usedAsicOffer(0, 24, 0, 0, 0, null).withinBudget, false);
-  assert.equal(usedAsicOffer(1, 1, 0, 50, 100, null).ceiling, 0);
+  assert.equal(usedAsicOffer(1, 1, 0, 50, 100, null).ceiling, null);
+});
+
+test('used ASIC check distinguishes no qualifying price, exact zero and a strict new-price limit', () => {
+  const numberField = value => ({value, valueAsNumber: value, min: '0', max: '', validity: {}});
+  const fields = {
+    'used-price': numberField(0),
+    'used-delivery': numberField(365.25),
+    'used-new': {value: '', validity: {}},
+    'used-results': {}
+  };
+  const run = vm.runInNewContext(script.slice(0, initialization) + '\nrenderUsedAsic;', {
+    document: calculatorDocument(fields)
+  });
+  const mining = {...scenario, hash: 200, hp: 5, rate: 0, fee: 0, target: 12};
+  run(mining, true);
+  assert.match(fields['used-results'].innerHTML, /Modeled ceiling for asking price<\/span><strong class="">\$0\.00/);
+  assert.match(fields['used-results'].innerHTML, /Within modeled budget/);
+  fields['used-delivery'] = numberField(366);
+  run(mining, true);
+  assert.match(fields['used-results'].innerHTML, /No qualifying price/);
+  assert.match(fields['used-results'].innerHTML, /Outside modeled budget/);
+  fields['used-delivery'] = numberField(50);
+  fields['used-new'] = numberField(50);
+  run(mining, true);
+  assert.match(fields['used-results'].innerHTML, /No qualifying price/);
+  fields['used-new'] = numberField(100);
+  fields['used-price'] = numberField(50);
+  run(mining, true);
+  assert.match(fields['used-results'].innerHTML, /Asking price must be below<\/span><strong class="">\$50\.00/);
+  assert.match(fields['used-results'].innerHTML, /Outside modeled budget/);
+  fields['used-price'] = numberField(49.99);
+  run(mining, true);
+  assert.match(fields['used-results'].innerHTML, /Within modeled budget/);
 });
