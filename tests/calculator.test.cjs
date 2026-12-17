@@ -488,3 +488,38 @@ test('used ASIC check distinguishes no qualifying price, exact zero and a strict
   run(mining, true);
   assert.match(fields['used-results'].innerHTML, /Within modeled budget/);
 });
+
+test('solo odds depend on mining activity and network inputs, not financial inputs', () => {
+  const elements = new Proxy({}, {get(target, id) {
+    return target[id] ??= {value: '', min: '', max: '', validity: {},
+      get valueAsNumber() { return this.value === '' ? NaN : Number(this.value); }};
+  }});
+  Object.entries({hash:200, power:3500, hp:20, rate:.04, hours:24, fee:2, cost:1000, other:0,
+    target:24, surplus:10, export:.08, difficulty:145, days:365}).forEach(([id, value]) => {
+    elements[id].value = String(value);
+  });
+  const render = vm.runInNewContext(script.slice(0, initialization) + '\nrender;', {
+    document: calculatorDocument(elements)
+  });
+  render();
+  const baseline = elements.solores.innerHTML;
+  assert.match(baseline, /Chance of ≥1 block/);
+  for (const id of ['rate', 'hp']) {
+    elements[id].value = '';
+    elements.solores.innerHTML = '';
+    render();
+    assert.match(elements.results.textContent, /Enter valid calculator values/);
+    assert.equal(elements.solores.innerHTML, baseline);
+    elements[id].value = '0';
+    render();
+    assert.match(elements.results.innerHTML, /Daily operating margin/);
+    assert.equal(elements.solores.innerHTML, baseline);
+  }
+  for (const id of ['hash', 'hours', 'difficulty', 'days']) {
+    const saved = elements[id].value;
+    elements[id].value = '';
+    render();
+    assert.match(elements.solores.textContent, /Enter valid hashrate, operating hours, difficulty and horizon/);
+    elements[id].value = saved;
+  }
+});
