@@ -327,12 +327,27 @@ function renderUsedAsic(scenario, validScenario) {
     + metric('Price assessment', assessment);
 }
 
+function renderSoloOdds(c) {
+const difficulty = val('difficulty');
+const days = val('days');
+if (![c.hash, c.hours, difficulty, days].every(Number.isFinite)) {
+  $('solores').textContent = 'Enter valid hashrate, operating hours, difficulty and horizon.';
+} else {
+  const solo = odds(c.hash, difficulty, c.hours, days);
+  $('solores').innerHTML = metric('Chance of ≥1 block', formatProbability(solo.probability))
+    + metric('Average waiting time', formatWait(solo.meanDays))
+    + metric('Time for a 50% chance', formatWait(solo.medianDays))
+    + metric('Time for a 95% chance', formatWait(solo.p95Days));
+}
+}
+
 function render() {
 const c = current();
+renderSoloOdds(c);
 const invalidFields = calculatorFields.filter(id => id !== 'cost' && !Number.isFinite(c[id]));
 renderUsedAsic(c, invalidFields.length === 0);
 if (invalidFields.length) {
-  for (const id of ['results', 'solarresults', 'solores']) {
+  for (const id of ['results', 'solarresults']) {
     $(id).textContent = 'Enter valid calculator values within the indicated ranges.';
   }
   // With known market inputs the table uses each preset’s own hash and power.
@@ -360,17 +375,6 @@ if (sharedSolarPower !== null && sharedSolarPower !== c.power) {
     + metric('Break-even export tariff', tariff(s.breakEven));
 } else {
   $('solarresults').textContent = 'Enter valid solar values. Hours must be between 0 and 24.';
-}
-const difficulty = val('difficulty');
-const days = val('days');
-if (!Number.isFinite(difficulty) || !Number.isFinite(days)) {
-  $('solores').textContent = 'Enter valid difficulty and horizon.';
-} else {
-  const solo = odds(c.hash, difficulty, c.hours, days);
-  $('solores').innerHTML = metric('Chance of ≥1 block', formatProbability(solo.probability))
-    + metric('Average waiting time', formatWait(solo.meanDays))
-    + metric('Time for a 50% chance', formatWait(solo.medianDays))
-    + metric('Time for a 95% chance', formatWait(solo.p95Days));
 }
 }
 miners.forEach((m,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=m[0];$('preset').append(option)});$('preset').value='0';$('preset').addEventListener('change',()=>selectMiner(Number($('preset').value)));document.querySelectorAll('input:not([readonly]):not([type=file]), #sort, #used-condition').forEach(el=>el.addEventListener('input',()=>{if(['hash','power'].includes(el.id))$('preset').value='custom';if(['surplus','solarwindow'].includes(el.id))useManualSolar(el.id);render()}));$('rows').addEventListener('click', useMinerFromTable);
