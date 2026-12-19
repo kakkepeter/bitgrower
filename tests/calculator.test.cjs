@@ -128,6 +128,32 @@ test('changing miner power recomputes imported runtime and preserves a manual su
   await calc.applySolarCsv();
   assert.equal(Number(elements.surplus.value), 10);
   assert.equal(Number(elements.solarwindow.value), 4);
+  const checkIndependentSolar = () => {
+    const baseline = elements.solarresults.innerHTML;
+    assert.ok(baseline.includes('Modeled daily runtime'));
+    for (const id of ['rate', 'hours', 'target']) {
+      const previous = elements[id].value;
+      elements[id].value = '';
+      elements.solarresults.innerHTML = '';
+      calc.render();
+      assert.equal(elements.solarresults.innerHTML, baseline);
+      if (id !== 'target') {
+        elements[id].value = '0';
+        calc.render();
+        assert.equal(elements.solarresults.innerHTML, baseline);
+      }
+      elements[id].value = previous;
+    }
+    elements.export.value = '';
+    calc.render();
+    assert.match(elements.solarresults.textContent, /Enter valid solar values/);
+    elements.export.value = '0';
+    calc.render();
+    assert.match(elements.solarresults.innerHTML, /Foregone export revenue<\/span><strong[^>]*>\$0\.00/);
+    elements.export.value = '.08';
+    calc.render();
+  };
+  checkIndependentSolar();
   const s21 = calc.miners.findIndex(m => m[2] === 3500);
   assert.notEqual(s21, -1);
   elements.surplus.value = '11';
@@ -154,6 +180,7 @@ test('changing miner power recomputes imported runtime and preserves a manual su
   assert.equal(manualParams.get('solarwindow'), '2');
   assert.equal(manualParams.get('solarMode'), 'manual');
 
+  checkIndependentSolar();
   const params = csvParams;
   for (const id of ['hash','power','hp','rate','hours','fee','cost','other','target',
     'surplus','export','solarwindow','difficulty','days']) {
