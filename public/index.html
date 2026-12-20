@@ -374,8 +374,8 @@ const invalidFields = calculatorFields.filter(id => id !== 'cost' && !Number.isF
 renderUsedAsic(c, invalidFields.length === 0);
 if (invalidFields.length) {
   $('results').textContent = 'Enter valid calculator values within the indicated ranges.';
-  // With known market inputs the table uses each preset’s own hash and power.
-  if (invalidFields.every(id => id === 'hash' || id === 'power')) renderHardwareComparison(c);
+  // Presets supply hash and power, and the explorer has no payback target.
+  if (invalidFields.every(id => ['hash', 'power', 'target'].includes(id))) renderHardwareComparison(c);
   else $('rows').innerHTML = '';
   $('sensitivity').innerHTML = '<tr><td colspan="4">Enter valid calculator values.</td></tr>';
   return;
