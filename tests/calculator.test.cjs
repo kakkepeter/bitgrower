@@ -353,6 +353,22 @@ test('hardware presets can recover missing selected hash or power without invent
     assert.equal(elements.power.valueAsNumber, 3645);
     assert.match(elements.results.innerHTML, /Daily operating margin/);
   }
+  const baselineRows = elements.rows.innerHTML;
+  elements.target.min = '1';
+  elements.target.max = '120';
+  elements['used-price'].value = '100';
+  elements['used-delivery'].value = '0';
+  elements['used-reserve'].value = '0';
+  elements['used-condition'].value = 'working';
+  calc.render();
+  assert.match(elements['used-results'].innerHTML, /Price assessment/);
+  for (const target of ['', '0', '121']) {
+    elements.target.value = target;
+    calc.render();
+    assert.equal(elements.rows.innerHTML, baselineRows, 'target does not affect the comparisons or ranking');
+    assert.match(elements.results.textContent, /Enter valid calculator values/);
+    assert.match(elements['used-results'].textContent, /Enter a valid asking price, costs and mining scenario/);
+  }
   elements.power.value = '';
   elements.rate.value = '';
   calc.render();
