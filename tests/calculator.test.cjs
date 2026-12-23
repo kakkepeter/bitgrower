@@ -156,6 +156,17 @@ test('changing miner power recomputes imported runtime and preserves a manual su
   checkIndependentSolar();
   const s21 = calc.miners.findIndex(m => m[2] === 3500);
   assert.notEqual(s21, -1);
+  // CSV eligibility only needs wall power; financial outputs still need valid inputs.
+  elements.hp.value = '';
+  calc.selectMiner(s21);
+  assert.equal(Number(elements.solarwindow.value), 0);
+  assert.match(elements['solar-file-status'].textContent, /3,500 W miner/);
+  assert.match(elements.solarresults.textContent, /valid miner, hashprice/);
+  elements.power.value = '2478';
+  calc.render();
+  assert.equal(Number(elements.solarwindow.value), 4);
+  elements.hp.value = '40';
+  calc.render();
   elements.surplus.value = '11';
   calc.useManualSolar('surplus');
   calc.render();
