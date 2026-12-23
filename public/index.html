@@ -342,11 +342,11 @@ if (![c.hash, c.hours, difficulty, days].every(Number.isFinite)) {
 }
 
 function renderSolarComparison(c) {
+if (Number.isFinite(c.power)) updateImportedSolar(c.power);
 if (![c.hash, c.power, c.hp, c.fee, c.other].every(Number.isFinite)) {
   $('solarresults').textContent = 'Enter valid miner, hashprice, pool fee and operating cost values.';
   return;
 }
-updateImportedSolar(c.power);
 const availableHours = $('solarwindow').value === '' && !$('solarwindow').validity.badInput
   ? 24 : val('solarwindow');
 const surplus = val('surplus');
