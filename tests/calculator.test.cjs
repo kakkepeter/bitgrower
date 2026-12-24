@@ -577,3 +577,14 @@ test('solo odds depend on mining activity and network inputs, not financial inpu
     elements[id].value = saved;
   }
 });
+
+test('solar CSV totals qualifying intervals regardless of whether they are consecutive', () => {
+  const steady = [...Array(16).fill(3200), ...Array(80).fill(0)];
+  const intermittent = [...Array.from({length: 32}, (_, i) => i % 2 ? 0 : 3200), ...Array(64).fill(0)];
+  for (const profile of [steady, intermittent]) {
+    const {surplus, solarwindow} = summarizeSolarCsv(['export_w', ...profile].join('\n'), 15, 3000);
+    near(surplus, 12.8);
+    near(solarwindow, 4);
+  }
+  assert.match(page, /The total is not a guaranteed uninterrupted run/);
+});
