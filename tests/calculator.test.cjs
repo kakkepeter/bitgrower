@@ -588,3 +588,21 @@ test('solar CSV totals qualifying intervals regardless of whether they are conse
   }
   assert.match(page, /The total is not a guaranteed uninterrupted run/);
 });
+
+test('ASIC Explorer accepts pasted whitespace without changing results', () => {
+  const elements = {search: {value: ''}, sort: {value: 'profit'}, rows: {}};
+  const render = vm.runInNewContext(script.slice(0, initialization) + '\nrenderHardwareComparison;',
+    {document: calculatorDocument(elements)});
+  const run = value => {
+    elements.search.value = value;
+    render(scenario);
+    return elements.rows.innerHTML;
+  };
+  assert.equal(run('    '), run(''));
+  for (const [pasted, clean, expected] of [[' S21 ', 'S21', 'Antminer S21'], ['  s19j\t pro  ', 'S19j Pro', 'Antminer S19j Pro']]) {
+    const rows = run(clean);
+    assert.ok(rows.includes(expected));
+    assert.equal(run(pasted), rows);
+  }
+  assert.match(run(' no-such-miner '), /No matching miners/);
+});
