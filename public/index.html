@@ -134,10 +134,10 @@ let sharedSolarPower = null;
 let scenarioRevision = 0;
 function updateImportedSolar(power) {
   if (!importedSolar || power === importedPower) return;
-  const {days} = importedSolar;
+  const {days, minutes} = importedSolar;
   $('solarwindow').value = eligibleSolarHours(importedSolar, power);
   importedPower = power;
-  $('solar-file-status').textContent = `Runtime based on ${days} ${days === 1 ? 'day' : 'days'} for a ${fmt(power)} W miner.`;
+  $('solar-file-status').textContent = `Runtime based on ${days} ${days === 1 ? 'day' : 'days'} of ${minutes}-minute intervals for a ${fmt(power)} W miner.`;
 }
 function useManualSolar(field) {
   if (field !== 'solarwindow') return;
@@ -156,12 +156,12 @@ async function applySolarCsv() {
   const button = $('apply-solar-file');
   button.disabled = true;
   const revision = scenarioRevision;
+  const minutes = Number($('solar-interval').value);
   try {
     const text = await file.text();
     if (revision !== scenarioRevision) return;
     const power = val('power');
     if (!Number.isFinite(power)) throw new Error('Enter a valid miner wall power first.');
-    const minutes = Number($('solar-interval').value);
     importedSolar = parseSolarCsv(text, minutes);
     $('surplus').value = importedSolar.surplus;
     importedPower = sharedSolarPower = null;

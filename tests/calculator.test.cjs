@@ -606,3 +606,29 @@ test('ASIC Explorer accepts pasted whitespace without changing results', () => {
   }
   assert.match(run(' no-such-miner '), /No matching miners/);
 });
+
+test('solar CSV uses the interval selected when the import was started', async () => {
+  const elements = new Proxy({}, {get(target, id) {
+    return target[id] ??= {
+      value: '', min: '', max: '', validity: {},
+      get valueAsNumber() { return this.value === '' ? NaN : Number(this.value); }
+    };
+  }});
+  Object.entries({hash:84, power:2478, hp:40, rate:.08, hours:24, fee:2, cost:0,
+    other:0, target:24, export:.08, difficulty:145, days:365, 'solar-interval':15})
+    .forEach(([id, value]) => { elements[id].value = String(value); });
+  const csv = ['export_w', ...Array(16).fill(2500), ...Array(80).fill(0)].join('\n');
+  let finishRead;
+  elements['solar-file'].files = [{size: csv.length, text: () => new Promise(resolve => { finishRead = resolve; })}];
+  const apply = vm.runInNewContext(script.slice(0, initialization) + '\napplySolarCsv', {
+    document: calculatorDocument(elements)
+  });
+  const pending = apply();
+  elements['solar-interval'].value = '60';
+  finishRead(csv);
+  await pending;
+  assert.equal(Number(elements.solarwindow.value), 4);
+  assert.equal(Number(elements.surplus.value), 10);
+  assert.match(elements['solar-file-status'].textContent, /1 day of 15-minute intervals/);
+  assert.equal(elements['apply-solar-file'].disabled, false);
+});
