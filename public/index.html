@@ -132,6 +132,7 @@ let importedSolar = null;
 let importedPower = null;
 let sharedSolarPower = null;
 let scenarioRevision = 0;
+let solarInputRevision = 0;
 function updateImportedSolar(power) {
   if (!importedSolar || power === importedPower) return;
   const {days, minutes} = importedSolar;
@@ -140,6 +141,7 @@ function updateImportedSolar(power) {
   $('solar-file-status').textContent = `Runtime based on ${days} ${days === 1 ? 'day' : 'days'} of ${minutes}-minute intervals for a ${fmt(power)} W miner.`;
 }
 function useManualSolar(field) {
+  solarInputRevision += 1;
   if (field !== 'solarwindow') return;
   if (importedSolar || sharedSolarPower !== null) {
     $('solar-file-status').textContent = 'Using manual solar inputs.';
@@ -156,10 +158,11 @@ async function applySolarCsv() {
   const button = $('apply-solar-file');
   button.disabled = true;
   const revision = scenarioRevision;
+  const inputRevision = solarInputRevision;
   const minutes = Number($('solar-interval').value);
   try {
     const text = await file.text();
-    if (revision !== scenarioRevision) return;
+    if (revision !== scenarioRevision || inputRevision !== solarInputRevision) return;
     const power = val('power');
     if (!Number.isFinite(power)) throw new Error('Enter a valid miner wall power first.');
     importedSolar = parseSolarCsv(text, minutes);
@@ -168,10 +171,13 @@ async function applySolarCsv() {
     updateImportedSolar(power);
     render();
   } catch (error) {
-    if (revision === scenarioRevision) {
+    if (revision === scenarioRevision && inputRevision === solarInputRevision) {
       status.textContent = error.message || 'The CSV file could not be read.';
     }
   } finally {
+    if (revision === scenarioRevision && inputRevision !== solarInputRevision) {
+      status.textContent = 'Pending CSV import canceled. Current solar inputs kept.';
+    }
     button.disabled = false;
   }
 }
