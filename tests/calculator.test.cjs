@@ -677,3 +677,49 @@ test('editing solar inputs during a pending CSV read preserves the newer manual 
   assert.equal(Number(elements.solarwindow.value), 4);
   assert.match(elements['solar-file-status'].textContent, /1 day of 15-minute intervals/);
 });
+
+test('replacing the selected file cancels a stale read without changing current solar data', async () => {
+  const elements = new Proxy({}, {get(target, id) {
+    return target[id] ??= {
+      value: '', min: '', max: '', validity: {},
+      get valueAsNumber() { return this.value === '' ? NaN : Number(this.value); }
+    };
+  }});
+  Object.entries({hash:84, power:2478, hp:40, rate:.08, hours:24, fee:2, cost:0,
+    other:0, target:24, export:.08, difficulty:145, days:365, surplus:6, solarwindow:3, 'solar-interval':15})
+    .forEach(([id, value]) => { elements[id].value = String(value); });
+  const csv = ['export_w', ...Array(16).fill(2500), ...Array(80).fill(0)].join('\n');
+  let finishRead, rejectRead;
+  elements['solar-file'].files = [{size: csv.length, text: () => new Promise((resolve, reject) => {
+    finishRead = resolve; rejectRead = reject;
+  })}];
+  const calc = vm.runInNewContext(script.slice(0, initialization) +
+    '\n({ applySolarCsv, invalidatePendingSolarRead, render })', {document: calculatorDocument(elements)});
+  const first = calc.applySolarCsv();
+  const newer = ['export_w', ...Array(8).fill(4000), ...Array(88).fill(0)].join('\n');
+  const next = {size: newer.length, text: async () => newer};
+  elements['solar-file'].files = [next];
+  calc.invalidatePendingSolarRead();
+  finishRead(csv);
+  await first;
+  assert.equal(Number(elements.surplus.value), 6);
+  assert.equal(Number(elements.solarwindow.value), 3);
+  assert.match(elements['solar-file-status'].textContent, /canceled.*kept/i);
+  assert.equal(elements['apply-solar-file'].disabled, false);
+  await calc.applySolarCsv();
+  assert.equal(Number(elements.surplus.value), 8);
+  assert.equal(Number(elements.solarwindow.value), 2);
+
+  elements['solar-file'].files = [{size: csv.length, text: () => new Promise((resolve, reject) => {
+    finishRead = resolve; rejectRead = reject;
+  })}];
+  const pending = calc.applySolarCsv();
+  elements['solar-file'].files = [];
+  calc.invalidatePendingSolarRead();
+  rejectRead(new Error('old read failed'));
+  await pending;
+  assert.equal(Number(elements.surplus.value), 8);
+  assert.equal(Number(elements.solarwindow.value), 2);
+  assert.match(elements['solar-file-status'].textContent, /canceled.*kept/i);
+  assert.match(page, /solar-file'\)\.addEventListener\('change', invalidatePendingSolarRead\)/);
+});

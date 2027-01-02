@@ -140,8 +140,11 @@ function updateImportedSolar(power) {
   importedPower = power;
   $('solar-file-status').textContent = `Runtime based on ${days} ${days === 1 ? 'day' : 'days'} of ${minutes}-minute intervals for a ${fmt(power)} W miner.`;
 }
-function useManualSolar(field) {
+function invalidatePendingSolarRead() {
   solarInputRevision += 1;
+}
+function useManualSolar(field) {
+  invalidatePendingSolarRead();
   if (field !== 'solarwindow') return;
   if (importedSolar || sharedSolarPower !== null) {
     $('solar-file-status').textContent = 'Using manual solar inputs.';
@@ -391,6 +394,7 @@ renderHardwareComparison(c);
 }
 miners.forEach((m,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=m[0];$('preset').append(option)});$('preset').value='0';$('preset').addEventListener('change',()=>selectMiner(Number($('preset').value)));document.querySelectorAll('input:not([readonly]):not([type=file]), #sort, #used-condition').forEach(el=>el.addEventListener('input',()=>{if(['hash','power'].includes(el.id))$('preset').value='custom';if(['surplus','solarwindow'].includes(el.id))useManualSolar(el.id);render()}));$('rows').addEventListener('click', useMinerFromTable);
 $('copy-scenario').addEventListener('click', copyScenario);
+$('solar-file').addEventListener('change', invalidatePendingSolarRead);
 $('apply-solar-file').addEventListener('click', applySolarCsv);
 restoreScenario();
 render();
